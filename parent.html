@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For parents: The Word and the Sword</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .parent h1 { font-size: 1.8rem; }
+    .parent section { margin: 1.5rem 0; }
+    .parent table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+    .parent td, .parent th { text-align: left; border-bottom: 1px solid var(--rule); padding: .35rem .3rem; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main class="parent" id="out">
+    <p>Loading…</p>
+  </main>
+
+  <script src="js/rules.js"></script>
+  <script src="js/verses.js"></script>
+  <script src="js/challenges.js"></script><script src="js/figures.js"></script>
+  <script src="js/review.js"></script>
+  <!-- Keep this list of story files the same as in index.html. -->
+  <script src="story/chapter1.js"></script>
+  <script>
+  /* A read-only summary of the player's progress, for a parent or teacher.
+     It reads the autosave in this browser and changes nothing. */
+  (function () {
+    'use strict';
+    var out = document.getElementById('out');
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function get(key) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+    var S = get('wordsword.autosave.v1');
+    var boxes = get('wordsword.review.v1') || {};
+    var V = window.VERSES || {}, R = window.REVIEW || { items: [], think: {}, chapters: {}, recall: {} }, C = window.CHALLENGES || {};
+    var html = '<h1>For parents</h1>' +
+      '<p>This page shows what your child has met in <em>The Word and the Sword</em>, read from the game saved in this browser. It changes nothing.</p>' +
+      '<p><a href="index.html">Back to the game</a></p>';
+    if (!S || !S.stats) {
+      out.innerHTML = html + '<p>No game has been saved in this browser yet.</p>';
+      return;
+    }
+    var seen = S.seen || {}, done = S.done || {}, recalled = S.recalled || {};
+    html += '<section><h2>' + esc(S.name) + ', Chapter ' + esc(S.chapter) + '</h2>' +
+      '<p>Scenes visited: ' + Object.keys(seen).length + '.</p></section>';
+
+    // Verses
+    var vs = (S.verses || []).filter(function (id) { return V[id]; });
+    html += '<section><h2>Bible verses learned (' + vs.length + ')</h2>' +
+      (vs.length ? '<ul class="simple-list">' + vs.map(function (id) { return '<li><strong>' + esc(V[id].ref) + '</strong> (' + esc(V[id].edition) + '): ' + esc(V[id].text.replace(/_/g, '')) + '</li>'; }).join('') + '</ul>' : '<p>None yet.</p>') +
+      '<p class="small-note">A good habit: ask your child to say one of these from memory, and what it meant in the story.</p></section>';
+
+    // Challenges
+    var ids = Object.keys(C).filter(function (id) { return done[id]; });
+    html += '<section><h2>Practice and examinations</h2>' +
+      (ids.length ? '<table><tr><th>Challenge</th><th>Result</th></tr>' + ids.map(function (id) {
+        var o = done[id];
+        return '<tr><td>' + esc(C[id].title) + '</td><td>' + (o === 'passed' ? 'Passed' : o === 'failed' ? 'Tried, not yet passed' : 'Skipped') + '</td></tr>';
+      }).join('') + '</table>' : '<p>None reached yet.</p>') +
+      '<p class="small-note">Skipped or failed challenges can be tried again from the game\'s Menu (Practice and quizzes).</p></section>';
+
+    // Review items
+    var met = R.items.filter(function (it) { return S.jkeys && S.jkeys[it.journal]; });
+    var shaky = met.filter(function (it) { return it.id in boxes && boxes[it.id] === 0; });
+    var strong = met.filter(function (it) { return (boxes[it.id] || 0) >= 2; });
+    html += '<section><h2>History met so far</h2>' +
+      '<p>' + met.length + ' history facts introduced; ' + strong.length + ' answered correctly at least twice.</p>' +
+      (shaky.length ? '<h3>Worth going over together</h3><ul class="simple-list">' + shaky.map(function (it) { return '<li>' + esc(it.q) + ' <em>Answer: ' + esc(it.answer) + '.</em></li>'; }).join('') + '</ul>' : '') +
+      '</section>';
+
+    // Recall questions in the story
+    var rc = Object.keys(recalled);
+    if (rc.length) {
+      html += '<section><h2>Questions asked in the story</h2><ul class="simple-list">' + rc.map(function (sc) {
+        var r = R.recall[sc];
+        return '<li>' + esc(r ? r.who : sc) + ': ' + (recalled[sc] === 'right' ? 'remembered' : 'needed a reminder') + '</li>';
+      }).join('') + '</ul></section>';
+    }
+
+    // Talking points
+    var th = Object.keys(R.think).filter(function (sc) { return seen[sc]; });
+    html += '<section><h2>Talking points</h2>' +
+      (th.length ? '<p>Your child has reached these "Think about it" questions. None has a single right answer; they are good for dinner-table talk.</p><ul class="simple-list">' +
+        th.map(function (sc) { return '<li>' + esc(R.think[sc]) + '</li>'; }).join('') + '</ul>' : '<p>None reached yet.</p>') +
+      '</section>';
+
+    // Deeds and recap
+    var ch = R.chapters[S.chapter];
+    if (ch) {
+      var deeds = (ch.deeds || []).filter(function (d) { return S.flags && S.flags[d.flag]; });
+      if (deeds.length) html += '<section><h2>Choices your child made</h2><ul class="simple-list">' + deeds.map(function (d) { return '<li>' + esc(d.text) + '</li>'; }).join('') + '</ul></section>';
+      html += '<section><h2>The history in this chapter</h2><p>' + esc(ch.recap) + '</p></section>';
+    }
+    html += '<section><h2>About the game</h2><p class="small-note">Verses in the story are quoted from the 1599 Geneva Bible or the 1611 King James Version. Interpretation of God\'s purposes is given in characters\' mouths or marked "(interpretation)" in the journal. Invented characters and words are listed as such in the journal. Every paragraph has an "Explain" button with a plain modern explanation.</p></section>';
+    out.innerHTML = html;
+  })();
+  </script>
+</body>
+</html>
