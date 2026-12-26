@@ -39,6 +39,7 @@
 
   let S = null;            // current game state
   let lastFocus = null;    // element to refocus when a panel closes
+  let pageScrollY = 0;     // where the page was when a panel opened
   let pending = [];        // messages from a choice, shown with the next scene's
   let warnedStorage = false;
   let renderedAt = 0;      // time of the last render, to ignore a double tap
@@ -286,7 +287,7 @@
     app.innerHTML = '<article class="intro">' + introHtml(ch) + '<div class="stack intro-go" id="intro-go"></div></article>';
     addButton(document.getElementById('intro-go'), 'Begin the story', then);
     window.scrollTo(0, 0);
-    app.querySelector('.intro-title').focus();
+    app.querySelector('.intro-title').focus({ preventScroll: true });
   }
 
   function loadState(state) {
@@ -451,8 +452,10 @@
       wrap.innerHTML = relaxed ? '' : '<div class="chase-timer" aria-hidden="true"><span></span></div><p class="small-note chase-secs" aria-live="off">' + t.seconds + '</p>';
       list.hidden = false;
       renderedAt = Date.now();
+      // Bring the timer and the choices up together, so no seconds are lost scrolling to them.
+      scrollToTop(relaxed ? list : wrap, true);
       const first = list.querySelector('button:not([disabled])');
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
       if (relaxed) return;
       const bar = wrap.querySelector('.chase-timer span'), num = wrap.querySelector('.chase-secs');
       const stop = countdown(t.seconds, list, left => {
@@ -460,7 +463,7 @@
         num.textContent = Math.ceil(left);
       }, () => choose(fallback, ['Too slow: you hesitated']));
       list.addEventListener('click', stop, { capture: true, once: true });
-    }).focus();
+    }).focus({ preventScroll: true });
   }
 
   /* "Courage test: 1 (Courage) + 1 (your promise to Mother) = 2. Needs 2." Shown before choosing. */
@@ -565,7 +568,7 @@
       li.appendChild(b);
       list.appendChild(li);
     });
-    if (opts.scroll !== false) box.scrollIntoView({ block: 'start' });
+    if (opts.scroll !== false) scrollToTop(box);
     const h = box.querySelector('.q-prompt');
     if (h && opts.focus !== false) h.focus({ preventScroll: true });
   }
@@ -724,7 +727,8 @@
     const stakes = WS.boutStakes(def);
     let hp, op, round, intent, feint, wards;
 
-    function begin() { hp = maxHp; op = o.hp; round = 0; wards = 0; draw(null); }
+    // Called with a click event by "Fight again": then bring the restarted fight into view.
+    function begin(again) { hp = maxHp; op = o.hp; round = 0; wards = 0; draw(null); if (again) scrollToTop(box, true); }
     function nextTell() {
       intent = pickWeighted(def.mix);
       // A man who only wards invites feints: each ward in a row adds 0.2, up to 0.6.
@@ -768,6 +772,9 @@
       // Offered before the first exchange only, so it does not invite quitting mid-fight.
       if (round === 0) addButton(box.querySelector('.bout-skip'), 'Skip the fight (counts as a loss)', () => finishAction(id, 'lost'), 'secondary');
       const t = box.querySelector('.bout-tell');
+      // After the first exchange the long introduction is gone and the box is much shorter:
+      // without this the next round could sit above the screen on a phone.
+      if (round > 0) scrollToTop(box, true);
       if (round > 0 && t) t.focus({ preventScroll: true });
     }
     function play(move) {
@@ -797,13 +804,13 @@
       if (!won && fell && stakes === 'deadly') {
         box.innerHTML = log + '<div class="death"><p class="challenge-kind">You have fallen</p><p>' + fmt(def.deathText) + '</p>' +
           '<p class="small-note">Your story cannot end here. Go back and fight it again: read his stance, and choose with care.</p></div><div class="stack bout-end"></div>';
-        addButton(box.querySelector('.bout-end'), 'Try the fight again', begin).focus();
+        settle(addButton(box.querySelector('.bout-end'), 'Try the fight again', begin));
         return;
       }
       if (!won && fell && stakes === 'wound') {
         box.innerHTML = log + '<div class="death wound"><p class="challenge-kind">Badly wounded</p><p>' + fmt(def.woundText) + '</p>' + explainHtml(ep.wound) + '</div><div class="stack bout-end"></div>';
         const btns = box.querySelector('.bout-end');
-        addButton(btns, 'Try the fight again', begin).focus();
+        settle(addButton(btns, 'Try the fight again', begin));
         addButton(btns, 'Take the wound and go on', () => finishAction(id, 'wounded'), 'secondary');
         return;
       }
@@ -813,15 +820,17 @@
         const lostPlain = won ? '' : (fell || !def.timeText ? ep.lose : ep.time);
         box.innerHTML = log + (lostText ? '<p class="feedback no">' + fmt(lostText) + '</p>' + explainHtml(lostPlain) : '') + '<div class="stack bout-end"></div>';
         addButton(box.querySelector('.bout-end'), won ? 'Victory! Go on' : 'Go on', () => finishAction(id, won ? 'won' : 'lost'));
-        box.querySelector('.bout-end button').focus();
+        settle(box.querySelector('.bout-end button'));
         return;
       }
       box.innerHTML = log + '<p class="feedback no">' + fmt(fell ? def.loseText : (def.timeText || def.loseText)) + '</p>' +
         explainHtml(fell || !def.timeText ? ep.lose : ep.time) + '<div class="stack bout-end"></div>';
       const btns = box.querySelector('.bout-end');
-      addButton(btns, 'Fight again', begin).focus();
+      settle(addButton(btns, 'Fight again', begin));
       addButton(btns, 'Go on without winning', () => finishAction(id, 'lost'), 'secondary');
     }
+    // The ending replaces the fight with a short box: show it from its top, then focus its button.
+    function settle(btn) { scrollToTop(box, true); btn.focus({ preventScroll: true }); }
     begin();
   }
 
@@ -867,7 +876,7 @@
         '<label class="relaxed"><input type="checkbox" id="relaxed"' + (lsGet(RELAXED_KEY) ? ' checked' : '') + '> Take your time (no countdown)</label>' +
         '<div class="stack chase-go"></div>';
       box.querySelector('#relaxed').addEventListener('change', e => lsSet(RELAXED_KEY, e.target.checked));
-      addButton(box.querySelector('.chase-go'), M.start, show).focus();
+      addButton(box.querySelector('.chase-go'), M.start, show).focus({ preventScroll: true });
       addButton(box.querySelector('.chase-go'), M.skip, () => finishAction(id, 'lost'), 'secondary');
     }
     function show() {
@@ -889,6 +898,8 @@
         li.appendChild(b);
         list.appendChild(li);
       });
+      // The clue, the timer and the choices together on screen before the clock starts.
+      scrollToTop(box, true);
       box.querySelector('.chase-text').focus({ preventScroll: true });
       if (!relaxed) {
         const bar = box.querySelector('.chase-timer span');
@@ -913,7 +924,8 @@
         if (done) finishAction(id, done); else show();
       });
       renderedAt = Date.now();
-      b.focus();
+      scrollToTop(box, true);
+      b.focus({ preventScroll: true });
     }
     intro();
   }
@@ -1251,26 +1263,73 @@
 
   /* ---------- Panels ---------- */
   function openPanel(html) {
+    const opening = panel.hidden;
+    const titleText = el => { const t = el.querySelector('#panel-title'); return t ? t.textContent : ''; };
+    const before = opening ? null : titleText(panelBody);
+    const keepTop = panel.scrollTop;
     // Only remember where focus was when the panel first opens, not when it redraws itself.
-    if (panel.hidden) lastFocus = document.activeElement;
+    if (opening) { lastFocus = document.activeElement; pageScrollY = window.scrollY; }
     stopReading();
     panelBody.innerHTML = html;
     panel.hidden = false;
+    // A redraw of the same panel (a journal filter, a Menu setting) stays where the reader was;
+    // a different panel (Menu > Move to another device) starts at its top.
+    panel.scrollTop = before !== null && before === titleText(panelBody) ? keepTop : 0;
     // Make the page behind truly unreachable while the panel is open.
     app.inert = true;
     topbar.inert = true;
+    document.documentElement.classList.add('panel-open');
     document.body.classList.add('panel-open');
+    if (opening && window.visualViewport) {
+      visualViewport.addEventListener('resize', fitPanel);
+      visualViewport.addEventListener('scroll', fitPanel);
+      fitPanel();
+    }
     const title = document.getElementById('panel-title');
-    if (title) { title.setAttribute('tabindex', '-1'); title.focus(); }
+    if (title) { title.setAttribute('tabindex', '-1'); title.focus({ preventScroll: true }); }
+  }
+  /* iPhone Safari: the on-screen keyboard covers the bottom of a fixed panel without
+     shrinking it, so the last field and its button could not be scrolled into sight.
+     Keep the panel the size of the part of the screen that is actually visible. */
+  function fitPanel() {
+    const vv = window.visualViewport;
+    if (!vv || panel.hidden) return;
+    panel.style.top = vv.offsetTop + 'px';
+    panel.style.height = vv.height + 'px';
+    panel.style.bottom = 'auto';
   }
   function closePanel() {
     if (panel.hidden) return;
     panel.hidden = true;
     panelBody.innerHTML = '';
+    if (window.visualViewport) {
+      visualViewport.removeEventListener('resize', fitPanel);
+      visualViewport.removeEventListener('scroll', fitPanel);
+    }
+    panel.style.top = panel.style.height = panel.style.bottom = '';
     app.inert = false;
     topbar.inert = false;
+    document.documentElement.classList.remove('panel-open');
     document.body.classList.remove('panel-open');
-    if (lastFocus && document.body.contains(lastFocus) && !topbar.hidden) lastFocus.focus();
+    // The keyboard can push the page behind the panel; put it back where the reader left it.
+    if (Math.abs(window.scrollY - pageScrollY) > 1) window.scrollTo(0, pageScrollY);
+    if (lastFocus && document.body.contains(lastFocus) && !topbar.hidden) lastFocus.focus({ preventScroll: true });
+  }
+
+  /* Scroll so el's top sits just below the sticky top bar (or at the top of the panel).
+     Done by hand: some Safari versions ignore scroll-padding-top in scrollIntoView.
+     onlyIfNeeded: leave the page alone when el's top is already in the upper part of the screen. */
+  function scrollToTop(el, onlyIfNeeded) {
+    if (!el || !el.isConnected) return;
+    const top = el.getBoundingClientRect().top;
+    if (panel.contains(el)) {
+      panel.scrollTop += top - panel.getBoundingClientRect().top - 8;
+      return;
+    }
+    const bar = topbar.hidden ? 0 : topbar.offsetHeight;
+    const seen = window.visualViewport ? visualViewport.height : window.innerHeight;
+    if (onlyIfNeeded && top >= bar && top <= seen * 0.4) return;
+    window.scrollTo(0, Math.max(0, top + window.scrollY - bar - 8));
   }
 
   function openCharacter() {
@@ -1371,9 +1430,9 @@
   /* ---------- Save codes: carry a game to another device ----------
      The whole game (and the spaced-review boxes) as one block of text the player
      copies, sends to himself and pastes on the other device. Nothing goes online.
-     "WS2:" = deflate-compressed then base64 (browsers with CompressionStream);
-     "WS1:" = plain base64 of the UTF-8 JSON (older browsers). Both load anywhere
-     the format is readable. */
+     "WS3:" = the short code (below), made by browsers with CompressionStream;
+     "WS2:" = the whole save, deflated then base64 (made before WS3; still read);
+     "WS1:" = plain base64 of the UTF-8 JSON (made by older browsers). */
   function b64FromBytes(bytes) {
     let s = '';
     for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
@@ -1389,29 +1448,100 @@
     const res = new Response(new Blob([bytes]).stream().pipeThrough(stream));
     return new Uint8Array(await res.arrayBuffer());
   }
+  /* "WS3:" (the short code) leaves out what the game files already hold.
+     Every journal entry written from the story, an action or a challenge is sent
+     as its chapter and a short fingerprint of its words ("1.k3j9x0"), and the
+     loading device finds the words in its own copy of the game. Entries the game
+     builds itself (such as verses learned) go whole. jkeys are rebuilt from the
+     journal, and fields still at their starting values are left out (the save
+     repair fills them back in). Then deflate, and URL-safe base64 without padding. */
+  function entryPrint(e) {
+    const s = [e.type || 'event', e.title || '', e.key || '', e.text || '', e.verse || '', e.year || ''].join('\u0001');
+    let h = 0x811c9dc5;                          // FNV-1a, 32 bits
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+  let journalCatalog = null;
+  function catalog() {
+    if (journalCatalog) return journalCatalog;
+    journalCatalog = {};
+    const seen = new Set();
+    (function walk(o) {
+      if (!o || typeof o !== 'object' || seen.has(o)) return;
+      seen.add(o);
+      if (Array.isArray(o.journal)) o.journal.forEach(j => {
+        if (!j || typeof j !== 'object' || !j.title) return;
+        const e = { type: j.type || 'event', title: j.title };
+        ['key', 'text', 'verse', 'year'].forEach(k => { if (j[k]) e[k] = j[k]; });
+        journalCatalog[entryPrint(e)] = e;
+      });
+      Object.keys(o).forEach(k => walk(o[k]));
+    })([CHAPTERS, ACTIONS, CHALLENGES]);
+    return journalCatalog;
+  }
+  function packGame(state) {
+    const g = JSON.parse(JSON.stringify(state));
+    delete g.savedAt; delete g.jkeys;
+    const cat = catalog();
+    g.journal = (g.journal || []).map(e => {
+      const p = entryPrint(e);
+      return cat[p] ? e.chapter + '.' + p : e;
+    });
+    const fresh = WS.newState(g.name);
+    Object.keys(fresh).forEach(k => {
+      if (k !== 'name' && k !== 'v' && JSON.stringify(g[k]) === JSON.stringify(fresh[k])) delete g[k];
+    });
+    if (g.seen && typeof g.seen === 'object') g.seen = Object.keys(g.seen).filter(k => g.seen[k]);
+    return g;
+  }
+  function unpackGame(g) {
+    if (!g || typeof g !== 'object') return null;
+    const cat = catalog();
+    if (Array.isArray(g.seen)) { const o = {}; g.seen.forEach(k => { o[k] = true; }); g.seen = o; }
+    if (!g.stats) g.stats = WS.newState(g.name || 'Thomas').stats;
+    g.journal = (Array.isArray(g.journal) ? g.journal : []).map(x => {
+      if (typeof x !== 'string') return x;
+      const dot = x.indexOf('.');
+      const e = cat[x.slice(dot + 1)];
+      // Not in this copy of the game (its words have changed since): left out.
+      return e ? Object.assign({ chapter: +x.slice(0, dot) || 1 }, JSON.parse(JSON.stringify(e))) : null;
+    }).filter(Boolean);
+    g.jkeys = {};
+    g.journal.forEach(e => { g.jkeys[e.key || (e.type + '|' + e.title + '|' + (e.text || ''))] = 1; });
+    return g;
+  }
+  const b64url = b => b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64std = b => { const s = b.replace(/-/g, '+').replace(/_/g, '/'); return s + '==='.slice((s.length + 3) % 4); };
+
   async function makeSaveCode() {
+    const rv = reviewBoxes();
+    const payload = { g: packGame(S) };
+    if (Object.keys(rv).length) payload.r = rv;
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    if (typeof CompressionStream === 'function') {
+      try { return 'WS3:' + b64url(b64FromBytes(await streamBytes(bytes, new CompressionStream('deflate-raw')))); } catch (e) { /* fall through */ }
+    }
+    // Older browsers: the full save, uncompressed (long, but any browser can read it).
     const copy = JSON.parse(JSON.stringify(S));
     delete copy.savedAt;
-    const bytes = new TextEncoder().encode(JSON.stringify({ game: copy, review: reviewBoxes() }));
-    if (typeof CompressionStream === 'function') {
-      try { return 'WS2:' + b64FromBytes(await streamBytes(bytes, new CompressionStream('deflate-raw'))); } catch (e) { /* fall through */ }
-    }
-    return 'WS1:' + b64FromBytes(bytes);
+    return 'WS1:' + b64FromBytes(new TextEncoder().encode(JSON.stringify({ game: copy, review: rv })));
   }
   // Returns { game, review } or null. Spaces and line breaks added by email or chat apps are ignored.
   async function readSaveCode(text) {
-    const m = String(text || '').replace(/\s+/g, '').match(/^WS([12]):([A-Za-z0-9+/=]+)$/);
+    const m = String(text || '').replace(/\s+/g, '').match(/^WS([123]):([A-Za-z0-9+/=_-]+)$/);
     if (!m) return null;
     try {
-      let bytes = bytesFromB64(m[2]);
-      if (m[1] === '2') {
+      let bytes = bytesFromB64(m[1] === '3' ? b64std(m[2]) : m[2]);
+      if (m[1] !== '1') {
         if (typeof DecompressionStream !== 'function') return { tooOld: true };
         bytes = await streamBytes(bytes, new DecompressionStream('deflate-raw'));
       }
       const o = JSON.parse(new TextDecoder().decode(bytes));
-      const game = repairSave(o && o.game);
+      const raw = m[1] === '3' ? unpackGame(o && o.g) : (o && o.game);
+      const game = repairSave(raw);
       if (!game) return null;
-      const review = o.review && typeof o.review === 'object' && !Array.isArray(o.review) ? o.review : null;
+      const rv = m[1] === '3' ? o.r : o.review;
+      const review = rv && typeof rv === 'object' && !Array.isArray(rv) ? rv : null;
       return { game, review };
     } catch (e) { return null; }
   }
@@ -1453,8 +1583,10 @@
     }
     const input = document.getElementById('code-in');
     addButton(document.getElementById('code-in-buttons'), 'Load this code', async () => {
+      // On an iPhone the keyboard stays up after tapping the button and would hide the message below.
+      if (document.activeElement === input) input.blur();
       const r = await readSaveCode(input.value);
-      if (!r) { toast(['That code could not be read. Check that you copied all of it, from WS to the end.']); input.focus(); return; }
+      if (!r) { toast(['That code could not be read. Check that you copied all of it, from WS to the end.']); return; }
       if (r.tooOld) { toast(['This browser is too old to read that code. Try a newer browser.']); return; }
       const msg = 'Load ' + r.game.name + ', ' + sceneLabel(r.game) + '?' +
         (lsGet(AUTO_KEY) ? ' It replaces the game you are playing in this browser.' : '');
