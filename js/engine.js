@@ -198,7 +198,7 @@
         '<p class="sub">A tale of the British Civil Wars, 1640–1651</p>' +
         verseHtml('ps119_105') +
         '<div class="stack" id="title-buttons"></div>' +
-        '<p class="small-print">Progress saves automatically in this browser.</p>' +
+        '<p class="small-print">Progress saves automatically in this browser. To carry it to another device, use Menu, then Move to another device.</p>' +
       '</section>';
     const box = document.getElementById('title-buttons');
     if (auto) {
@@ -210,6 +210,7 @@
         if (!auto || window.confirm('Load your saved game? It replaces the game you would continue.')) loadState(slot);
       }, 'secondary');
     }
+    addButton(box, 'Load a save code', openSaveCode, 'secondary');
     const first = box.querySelector('button');
     if (first) first.focus({ preventScroll: true });
   }
@@ -1347,6 +1348,7 @@
       if (window.confirm('Load your saved game? Progress since you last saved will be lost.')) { closePanel(); loadState(slot); }
     }, 'secondary');
     loadBtn.disabled = !slot;
+    addButton(box, 'Move to another device (save code)', openSaveCode, 'secondary');
     addButton(box, document.documentElement.classList.contains('large-text') ? 'Normal text size' : 'Larger text', () => { toggleLargeText(); openMenu(); }, 'secondary');
     addButton(box, (lsGet(PREF_KEY) || {}).plainAll ? 'Plain English: hide all explanations' : 'Plain English: show all explanations',
       () => { togglePlainAll(); openMenu(); }, 'secondary');
@@ -1364,6 +1366,103 @@
     const copy = JSON.parse(JSON.stringify(S));
     copy.savedAt = new Date().toISOString();
     toast([lsSet(SAVE_KEY, copy) ? 'Game saved' : 'Could not save: this browser is blocking storage']);
+  }
+
+  /* ---------- Save codes: carry a game to another device ----------
+     The whole game (and the spaced-review boxes) as one block of text the player
+     copies, sends to himself and pastes on the other device. Nothing goes online.
+     "WS2:" = deflate-compressed then base64 (browsers with CompressionStream);
+     "WS1:" = plain base64 of the UTF-8 JSON (older browsers). Both load anywhere
+     the format is readable. */
+  function b64FromBytes(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function bytesFromB64(b64) {
+    const s = atob(b64);
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  async function streamBytes(bytes, stream) {
+    const res = new Response(new Blob([bytes]).stream().pipeThrough(stream));
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  async function makeSaveCode() {
+    const copy = JSON.parse(JSON.stringify(S));
+    delete copy.savedAt;
+    const bytes = new TextEncoder().encode(JSON.stringify({ game: copy, review: reviewBoxes() }));
+    if (typeof CompressionStream === 'function') {
+      try { return 'WS2:' + b64FromBytes(await streamBytes(bytes, new CompressionStream('deflate-raw'))); } catch (e) { /* fall through */ }
+    }
+    return 'WS1:' + b64FromBytes(bytes);
+  }
+  // Returns { game, review } or null. Spaces and line breaks added by email or chat apps are ignored.
+  async function readSaveCode(text) {
+    const m = String(text || '').replace(/\s+/g, '').match(/^WS([12]):([A-Za-z0-9+/=]+)$/);
+    if (!m) return null;
+    try {
+      let bytes = bytesFromB64(m[2]);
+      if (m[1] === '2') {
+        if (typeof DecompressionStream !== 'function') return { tooOld: true };
+        bytes = await streamBytes(bytes, new DecompressionStream('deflate-raw'));
+      }
+      const o = JSON.parse(new TextDecoder().decode(bytes));
+      const game = repairSave(o && o.game);
+      if (!game) return null;
+      const review = o.review && typeof o.review === 'object' && !Array.isArray(o.review) ? o.review : null;
+      return { game, review };
+    } catch (e) { return null; }
+  }
+
+  function openSaveCode() {
+    openPanel(
+      '<h2 id="panel-title">Move your game to another device</h2>' +
+      (S ?
+        '<h3>1. Copy this game</h3>' +
+        '<p>This code holds your whole game: ' + esc(S.name) + ', ' + esc(sceneLabel(S)) + ', with your journal and verses. ' +
+          'Copy it and send it to yourself, by email or a message.</p>' +
+        '<textarea id="code-out" class="save-code" rows="4" readonly aria-label="Your save code">Making your code…</textarea>' +
+        '<div class="stack" id="code-out-buttons"></div>' +
+        '<h3>2. On the other device</h3>' +
+        '<p>Open the game there, choose <strong>Load a save code</strong> on the title screen (or in the Menu), and paste the code.</p>'
+        : '') +
+      '<h3>' + (S ? 'Or load a code here' : 'Paste your save code') + '</h3>' +
+      '<p>Paste a code you copied on another device. It replaces the game in this browser.</p>' +
+      '<textarea id="code-in" class="save-code" rows="4" aria-label="Paste a save code" placeholder="WS2:…" autocomplete="off" spellcheck="false"></textarea>' +
+      '<div class="stack" id="code-in-buttons"></div>' +
+      '<p class="small-print">The code stays on your devices: nothing is sent online. It contains only this game (your hero\'s name and progress).</p>'
+    );
+    if (S) {
+      const out = document.getElementById('code-out');
+      const btns = document.getElementById('code-out-buttons');
+      makeSaveCode().then(code => {
+        out.value = code;
+        const copyBtn = addButton(btns, 'Copy the code', () => {
+          const done = ok => toast([ok ? 'Code copied. Now paste it into an email or message to yourself.' : 'Select the code and copy it yourself.']);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => done(true), () => { out.select(); done(false); });
+          else { out.select(); try { done(document.execCommand('copy')); } catch (e) { done(false); } }
+        });
+        if (navigator.share) addButton(btns, 'Send it with…', () => {
+          navigator.share({ title: 'The Word and the Sword: save code', text: code }).catch(() => {});
+        }, 'secondary');
+        out.addEventListener('focus', () => out.select());
+        copyBtn.focus({ preventScroll: true });
+      });
+    }
+    const input = document.getElementById('code-in');
+    addButton(document.getElementById('code-in-buttons'), 'Load this code', async () => {
+      const r = await readSaveCode(input.value);
+      if (!r) { toast(['That code could not be read. Check that you copied all of it, from WS to the end.']); input.focus(); return; }
+      if (r.tooOld) { toast(['This browser is too old to read that code. Try a newer browser.']); return; }
+      const msg = 'Load ' + r.game.name + ', ' + sceneLabel(r.game) + '?' +
+        (lsGet(AUTO_KEY) ? ' It replaces the game you are playing in this browser.' : '');
+      if (!window.confirm(msg)) return;
+      if (r.review) lsSet(REVIEW_KEY, r.review);
+      closePanel();
+      loadState(r.game);
+    }, 'secondary');
   }
 
   /* ---------- Wiring ---------- */
