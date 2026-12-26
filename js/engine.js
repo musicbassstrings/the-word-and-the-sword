@@ -1526,24 +1526,127 @@
     delete copy.savedAt;
     return 'WS1:' + b64FromBytes(new TextEncoder().encode(JSON.stringify({ game: copy, review: rv })));
   }
-  // Returns { game, review } or null. Spaces and line breaks added by email or chat apps are ignored.
-  async function readSaveCode(text) {
-    const m = String(text || '').replace(/\s+/g, '').match(/^WS([123]):([A-Za-z0-9+/=_-]+)$/);
-    if (!m) return null;
-    try {
-      let bytes = bytesFromB64(m[1] === '3' ? b64std(m[2]) : m[2]);
-      if (m[1] !== '1') {
-        if (typeof DecompressionStream !== 'function') return { tooOld: true };
-        bytes = await streamBytes(bytes, new DecompressionStream('deflate-raw'));
+  /* Raw DEFLATE decoder (RFC 1951), so reading a code never depends on the browser:
+     some phone browsers lack DecompressionStream or its 'deflate-raw' format.
+     Throws on a damaged or incomplete code. */
+  const LBASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+  const LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  const DBASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+  const DEXT = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  function inflateRaw(src) {
+    let pos = 0, buf = 0, cnt = 0;
+    const out = [];
+    function bits(n) {
+      let v = buf;
+      while (cnt < n) { if (pos >= src.length) throw new Error('incomplete'); v |= src[pos++] << cnt; cnt += 8; }
+      buf = v >>> n; cnt -= n;
+      return v & ((1 << n) - 1);
+    }
+    function table(lengths) {
+      const count = new Array(16).fill(0), offs = new Array(16).fill(0), symbol = [];
+      lengths.forEach(l => { count[l]++; });
+      count[0] = 0;
+      for (let l = 1; l < 16; l++) offs[l] = offs[l - 1] + count[l - 1];
+      lengths.forEach((l, s) => { if (l) symbol[offs[l]++] = s; });
+      return { count, symbol };
+    }
+    function decode(h) {
+      let code = 0, first = 0, index = 0;
+      for (let l = 1; l < 16; l++) {
+        code |= bits(1);
+        const c = h.count[l];
+        if (code - c < first) return h.symbol[index + (code - first)];
+        index += c; first = (first + c) << 1; code <<= 1;
       }
-      const o = JSON.parse(new TextDecoder().decode(bytes));
-      const raw = m[1] === '3' ? unpackGame(o && o.g) : (o && o.game);
+      throw new Error('bad code');
+    }
+    let last;
+    do {
+      last = bits(1);
+      const type = bits(2);
+      if (type === 0) {
+        buf = 0; cnt = 0;
+        if (pos + 4 > src.length) throw new Error('incomplete');
+        const len = src[pos] | (src[pos + 1] << 8);
+        pos += 4;
+        if (pos + len > src.length) throw new Error('incomplete');
+        for (let i = 0; i < len; i++) out.push(src[pos++]);
+        continue;
+      }
+      let lit, dist;
+      if (type === 1) {
+        const l = [];
+        for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+        lit = table(l); dist = table(new Array(30).fill(5));
+      } else if (type === 2) {
+        const nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4;
+        const order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+        const cl = new Array(19).fill(0);
+        for (let i = 0; i < ncode; i++) cl[order[i]] = bits(3);
+        const ch = table(cl);
+        const lens = [];
+        while (lens.length < nlen + ndist) {
+          const sym = decode(ch);
+          if (sym < 16) lens.push(sym);
+          else {
+            let rep, val = 0;
+            if (sym === 16) { if (!lens.length) throw new Error('bad code'); val = lens[lens.length - 1]; rep = 3 + bits(2); }
+            else if (sym === 17) rep = 3 + bits(3);
+            else rep = 11 + bits(7);
+            while (rep--) lens.push(val);
+          }
+        }
+        lit = table(lens.slice(0, nlen)); dist = table(lens.slice(nlen, nlen + ndist));
+      } else throw new Error('bad block');
+      for (;;) {
+        const sym = decode(lit);
+        if (sym < 256) out.push(sym);
+        else if (sym === 256) break;
+        else {
+          const i = sym - 257;
+          if (i >= 29) throw new Error('bad code');
+          const len = LBASE[i] + bits(LEXT[i]);
+          const d = decode(dist);
+          if (d >= 30) throw new Error('bad code');
+          const back = DBASE[d] + bits(DEXT[d]);
+          if (back > out.length) throw new Error('bad code');
+          for (let k = 0; k < len; k++) out.push(out[out.length - back]);
+        }
+      }
+    } while (!last);
+    return new Uint8Array(out);
+  }
+
+  /* Find the code in whatever was pasted: a whole email or message is fine.
+     Spaces, line breaks and invisible characters added by mail and chat apps are
+     dropped, and the long dashes phones sometimes swap in are put back. */
+  function findSaveCode(text) {
+    const t = String(text || '')
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, '-')
+      .replace(/[\s\u200B-\u200D\u2060\uFEFF\u00AD]+/g, '');
+    return t.match(/WS([123]):([A-Za-z0-9+/=_-]+)/i);
+  }
+  /* Returns { game, review }, or { error } with a message for the player.
+     All three code kinds are read the same way on every browser. */
+  async function readSaveCode(text) {
+    const m = findSaveCode(text);
+    if (!m) return { error: 'There is no save code in what you pasted. A save code starts with WS3: (or WS2: or WS1:). Copy the whole code and try again.' };
+    const kind = m[1];
+    const damaged = { error: 'That save code is incomplete or has been changed. Copy all of it again, from WS' + kind + ': to the very last letter, and paste it here.' };
+    let o;
+    try {
+      let bytes = bytesFromB64(kind === '3' ? b64std(m[2]) : m[2]);
+      if (kind !== '1') bytes = inflateRaw(bytes);
+      o = JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return damaged; }
+    try {
+      const raw = kind === '3' ? unpackGame(o && o.g) : (o && o.game);
       const game = repairSave(raw);
-      if (!game) return null;
-      const rv = m[1] === '3' ? o.r : o.review;
+      if (!game) return damaged;
+      const rv = kind === '3' ? o.r : o.review;
       const review = rv && typeof rv === 'object' && !Array.isArray(rv) ? rv : null;
       return { game, review };
-    } catch (e) { return null; }
+    } catch (e) { return damaged; }
   }
 
   function openSaveCode() {
@@ -1560,8 +1663,9 @@
         : '') +
       '<h3>' + (S ? 'Or load a code here' : 'Paste your save code') + '</h3>' +
       '<p>Paste a code you copied on another device. It replaces the game in this browser.</p>' +
-      '<textarea id="code-in" class="save-code" rows="4" aria-label="Paste a save code" placeholder="WS2:…" autocomplete="off" spellcheck="false"></textarea>' +
+      '<textarea id="code-in" class="save-code" rows="4" aria-label="Paste a save code" placeholder="WS3:…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>' +
       '<div class="stack" id="code-in-buttons"></div>' +
+      '<p id="code-msg" class="feedback no" role="alert" hidden></p>' +
       '<p class="small-print">The code stays on your devices: nothing is sent online. It contains only this game (your hero\'s name and progress).</p>'
     );
     if (S) {
@@ -1575,7 +1679,7 @@
           else { out.select(); try { done(document.execCommand('copy')); } catch (e) { done(false); } }
         });
         if (navigator.share) addButton(btns, 'Send it with…', () => {
-          navigator.share({ title: 'The Word and the Sword: save code', text: code }).catch(() => {});
+          navigator.share({ text: code }).catch(() => {});
         }, 'secondary');
         out.addEventListener('focus', () => out.select());
         copyBtn.focus({ preventScroll: true });
@@ -1585,9 +1689,16 @@
     addButton(document.getElementById('code-in-buttons'), 'Load this code', async () => {
       // On an iPhone the keyboard stays up after tapping the button and would hide the message below.
       if (document.activeElement === input) input.blur();
+      const msgBox = document.getElementById('code-msg');
       const r = await readSaveCode(input.value);
-      if (!r) { toast(['That code could not be read. Check that you copied all of it, from WS to the end.']); return; }
-      if (r.tooOld) { toast(['This browser is too old to read that code. Try a newer browser.']); return; }
+      if (r.error) {
+        // Shown in the panel, not as a passing toast, so it can be read at leisure.
+        msgBox.textContent = r.error;
+        msgBox.hidden = false;
+        scrollToTop(msgBox, true);
+        return;
+      }
+      msgBox.hidden = true;
       const msg = 'Load ' + r.game.name + ', ' + sceneLabel(r.game) + '?' +
         (lsGet(AUTO_KEY) ? ' It replaces the game you are playing in this browser.' : '');
       if (!window.confirm(msg)) return;

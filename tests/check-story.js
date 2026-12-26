@@ -529,7 +529,7 @@
       const vm = require('vm');
       const base = path.join(__dirname, '..');
       const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
-      const srcs = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g)).map(m => m[1]);
+      const srcs = Array.from(html.matchAll(/<script src="([^"]+)"><\/script>/g)).map(m => m[1].split('?')[0]);   // drop the ?v= version tag
       const ctx = { console };
       ctx.window = ctx;
       ctx.globalThis = ctx;

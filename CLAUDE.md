@@ -11,6 +11,7 @@ The theme is **love for God's Word**: the desire to have the Bible in the common
 - Scenes have: id, text, choices, requirements, effects, journal entries.
 - Track: faith, courage, leadership, mercy, men's trust, cousin's friendship, verses learned.
 - Save and load with localStorage, wrapped in try/catch.
+- Published at https://musicbassstrings.github.io/the-word-and-the-sword/ (GitHub Pages, branch main). Before each push, change the `?v=` tag on every file in `index.html`, so phones fetch the new files instead of a cached copy.
 - Readable on phones.
 - Plain English for younger readers (owner's decision): every chapter has a `story/plainN.js` with one modern American English explanation per paragraph (an "Explain" button under each). Each explanation also says who people are (marking invented characters), where places are, and what historical references and old words mean, the first time they come up in a scene. Verses carry a `plain` meaning, labelled as not a Bible translation. The tests check the counts match.
 - A Node test script must find missing scene links, dead ends, unreachable scenes and dead characters who reappear.
