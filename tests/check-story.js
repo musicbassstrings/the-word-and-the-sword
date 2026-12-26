@@ -42,6 +42,8 @@
     });
     const CH = opts.challenges || {};
     const AC = opts.actions || {};
+    // Every line said in a bout exchange has a plain-English explanation.
+    if (opts.say) Object.keys(opts.say).forEach(k => { if (!(opts.sayPlain || {})[k]) errors.push('js/actions.js: SAY line "' + k + '" has no SAY_PLAIN entry.'); });
     const actionUse = {};
     const challengeUse = {};
     const itemKnown = id => !!(WS.ITEM_LABELS && WS.ITEM_LABELS[id]);
@@ -85,6 +87,8 @@
           if (def.type === 'hema') {
             if (!def.steps || !def.steps.length) errors.push('Challenge "' + scene.challenge + '" has no practice steps.');
             if (!def.safety || !def.safety.length) errors.push('Challenge "' + scene.challenge + '" has no safety notes.');
+            if (!def.introPlain) errors.push('Challenge "' + scene.challenge + '" has no introPlain.');
+            (def.quotes || []).forEach((q, n) => { if (!q.plain) errors.push('Challenge "' + scene.challenge + '" quotation ' + (n + 1) + ' has no plain explanation.'); });
             (def.check || []).forEach((q, n) => {
               if (!q.options || q.answer == null || !q.options[q.answer]) errors.push('Challenge "' + scene.challenge + '" check question ' + (n + 1) + ' has no valid answer.');
             });
@@ -110,6 +114,12 @@
             if (!(def.onWound && (def.onWound.flags || []).indexOf('wounded') !== -1)) errors.push('Bout "' + scene.action + '" can wound but its onWound does not set the "wounded" flag.');
           }
           if (stakes === 'deadly' && !def.deathText) errors.push('Bout "' + scene.action + '" can kill but has no deathText.');
+          // Plain English (Explain buttons) for the intro, the coaching and each ending.
+          if (!def.introPlain) errors.push('Action "' + scene.action + '" has no introPlain.');
+          Object.keys(def.coach || {}).forEach(k => { if (!(def.coachPlain || {})[k]) errors.push('Action "' + scene.action + '" coach line "' + k + '" has no coachPlain.'); });
+          const ep = def.endPlain || {};
+          ['win', 'lose'].concat(def.timeText ? ['time'] : [], stakes === 'wound' ? ['wound'] : [], stakes === 'deadly' ? ['death'] : [])
+            .forEach(k => { if (!ep[k]) errors.push('Action "' + scene.action + '" has no endPlain.' + k + '.'); });
           if (def.type === 'bout') {
             ['cut', 'thrust', 'wait'].forEach(k => { if (!def.tells || !(def.tells[k] || []).length) errors.push('Bout "' + scene.action + '" has no tell for "' + k + '".'); });
             ['cut', 'thrust', 'ward', 'void'].forEach(k => { if (!def.moves || !def.moves[k]) errors.push('Bout "' + scene.action + '" has no move "' + k + '".'); });
@@ -539,7 +549,7 @@
         if (runHtml.indexOf('../' + s) === -1) problems.push('tests/run.html does not load ' + s + '.');
       });
 
-      const result = runChecks(ctx.STORY_CHAPTERS || [], ctx.VERSES || {}, ctx.WS, { challenges: ctx.CHALLENGES || {}, actions: ctx.ACTIONS || {}, plain: ctx.PLAIN, review: ctx.REVIEW, figures: ctx.FIGURES });
+      const result = runChecks(ctx.STORY_CHAPTERS || [], ctx.VERSES || {}, ctx.WS, { challenges: ctx.CHALLENGES || {}, actions: ctx.ACTIONS || {}, say: ctx.ACTION_SAY, sayPlain: ctx.ACTION_SAY_PLAIN, plain: ctx.PLAIN, review: ctx.REVIEW, figures: ctx.FIGURES });
       result.errors = problems.concat(result.errors);
       result.info.forEach(m => console.log('  ' + m));
       result.warnings.forEach(m => console.log('WARNING: ' + m));

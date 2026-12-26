@@ -128,6 +128,12 @@
     const p = window.PLAIN && window.PLAIN[sceneId];
     return p ? p[field] : null;
   }
+  // An Explain button for one piece of text on a fight, chase or practice screen ('' if none).
+  function explainHtml(plain) {
+    return plain ? plainHtml(fmt(plain), !!(lsGet(PREF_KEY) || {}).plainAll) : '';
+  }
+  // The rules note shown at the start of every bout, in plain words.
+  const BOUT_RULES_PLAIN = 'Each round, look at how he is standing to guess what he will do, then pick a move. A big swing is slow, so beat it with a quick jab (a thrust) before it lands: that is what "in his time" means. A jab is fast, so block it (ward it) and then hit back. If he just waits, knock his weapon aside with a strike, or step back out of reach to get your breath back. Be careful: if you block every round, he will start to fake (a "feint" is a pretend attack that turns into a different one). "Wind" is your breath and strength, like hit points in other games. Each hit costs some, and whoever runs out first loses.';
   // A verse's meaning in plain words. Not a Bible translation, and labelled so.
   function versePlainHtml(id) {
     const v = VERSES[id];
@@ -677,7 +683,8 @@
     const won = S.done[id] === 'won';
     const wound = !won && S.done[id + ':wound'];
     return '<div class="action-result ' + (won ? 'won' : 'lost') + '"><p class="challenge-kind">' + esc(def.kicker || def.title) + ': ' + (won ? 'victory' : wound ? 'wounded' : 'defeat') + '</p>' +
-      '<p class="challenge-done" tabindex="-1">' + fmt(won ? def.winText : wound ? def.woundText : def.loseText) + '</p></div>';
+      '<p class="challenge-done" tabindex="-1">' + fmt(won ? def.winText : wound ? def.woundText : def.loseText) + '</p>' +
+      explainHtml((def.endPlain || {})[won ? 'win' : wound ? 'wound' : 'lose']) + '</div>';
   }
 
   function finishAction(id, outcome) {
@@ -725,22 +732,23 @@
       const shown = feint ? (intent === 'cut' ? 'thrust' : 'cut') : intent;
       return pickOne(def.tells[shown]);
     }
-    function draw(last) {
+    function draw(last, lastPlain) {
       const tell = nextTell();
       box.innerHTML =
         '<p class="challenge-kind">' + esc(def.kicker || 'Fight') + '</p>' +
         '<h3>' + esc(def.title) + '</h3>' +
-        (round === 0 ? '<p>' + fmt(def.intro) + '</p>' +
+        (round === 0 ? '<p>' + fmt(def.intro) + '</p>' + explainHtml(def.introPlain) +
           '<p class="small-note">Read his stance each round. A wide cut is slow: thrust in his time. A thrust is quick: ward it, then strike. If he waits, knock his weapon aside with a strike, or fall back for breath. A man who only wards invites feints.' +
           (handFirst ? ' Your practice of <em>hand before foot</em> will save you when you both strike at once.' : '') +
           ' Your Courage gives you ' + maxHp + ' wind' + (S.flags.wounded ? ' (your unhealed wound costs you 1)' : '') + '.</p>' +
+          explainHtml(BOUT_RULES_PLAIN + (handFirst ? ' Because you practised "hand before foot" (moving your hands before your feet), when you both attack at once, his blow will miss you.' : '')) +
           (stakes === 'wound' ? '<p class="stakes">This is a real fight. If your wind runs out, you will be badly wounded. You may then fight again, or take the wound and go on.</p>' :
            stakes === 'deadly' ? '<p class="stakes">This fight is to the death. If your wind runs out, you will be killed, and you must fight it again.</p>' : '') : '') +
         '<div class="bout-bars">' +
           '<div class="bout-bar"><span class="bar-name">You</span><span class="pips" role="img" aria-label="You: ' + hp + ' of ' + maxHp + ' wind">' + pips(hp, maxHp, 'mine') + '</span></div>' +
           '<div class="bout-bar"><span class="bar-name">' + esc(o.short) + '</span><span class="pips" role="img" aria-label="' + esc(o.short) + ': ' + op + ' of ' + o.hp + ' wind">' + pips(op, o.hp, 'his') + '</span></div>' +
         '</div>' +
-        (last ? '<div class="bout-log" role="status" aria-live="polite">' + last + '</div>' : '') +
+        (last ? '<div class="bout-log" role="status" aria-live="polite">' + last + '</div>' + explainHtml(lastPlain) : '') +
         '<p class="bout-tell" tabindex="-1"><strong>Round ' + (round + 1) + '.</strong> ' + esc(tell) + '</p>' +
         '<ul class="choices bout-moves"></ul>' +
         '<div class="stack bout-skip"></div>';
@@ -775,13 +783,16 @@
       if (res.heal && hp <= maxHp) hits.push('you gain 1 wind');
       if (hits.length) line += ' <span class="bout-hits">(' + esc(hits.join('; ')) + ')</span>';
       if (def.coach && def.coach[key]) line += '<br><em>' + esc(def.coach[key]) + '</em>';
-      if (op <= 0) return end(true, line);
-      if (hp <= 0) return end(false, line, true);
-      if (round >= (def.maxRounds || 14)) return end(hp > op, line + '<br>Time is called.');
-      draw(line);
+      const linePlain = [(feint ? 'It was a feint: he pretended one attack and made another.' : ''),
+        (window.ACTION_SAY_PLAIN || {})[key], def.coach && def.coach[key] && (def.coachPlain || {})[key]].filter(Boolean).join(' ');
+      if (op <= 0) return end(true, line, false, linePlain);
+      if (hp <= 0) return end(false, line, true, linePlain);
+      if (round >= (def.maxRounds || 14)) return end(hp > op, line + '<br>Time is called.', false, linePlain);
+      draw(line, linePlain);
     }
-    function end(won, line, fell) {
-      const log = '<div class="bout-log" role="status">' + line + '</div>';
+    function end(won, line, fell, linePlain) {
+      const log = '<div class="bout-log" role="status">' + line + '</div>' + explainHtml(linePlain);
+      const ep = def.endPlain || {};
       if (!won && fell && stakes === 'deadly') {
         box.innerHTML = log + '<div class="death"><p class="challenge-kind">You have fallen</p><p>' + fmt(def.deathText) + '</p>' +
           '<p class="small-note">Your story cannot end here. Go back and fight it again: read his stance, and choose with care.</p></div><div class="stack bout-end"></div>';
@@ -789,7 +800,7 @@
         return;
       }
       if (!won && fell && stakes === 'wound') {
-        box.innerHTML = log + '<div class="death wound"><p class="challenge-kind">Badly wounded</p><p>' + fmt(def.woundText) + '</p></div><div class="stack bout-end"></div>';
+        box.innerHTML = log + '<div class="death wound"><p class="challenge-kind">Badly wounded</p><p>' + fmt(def.woundText) + '</p>' + explainHtml(ep.wound) + '</div><div class="stack bout-end"></div>';
         const btns = box.querySelector('.bout-end');
         addButton(btns, 'Try the fight again', begin).focus();
         addButton(btns, 'Take the wound and go on', () => finishAction(id, 'wounded'), 'secondary');
@@ -798,12 +809,14 @@
       if (won || !def.retry) {
         // A fight with no retry tells how it was lost here (by being beaten, or on time).
         const lostText = won ? '' : (fell ? def.loseText : (def.timeText || def.loseText));
-        box.innerHTML = log + (lostText ? '<p class="feedback no">' + fmt(lostText) + '</p>' : '') + '<div class="stack bout-end"></div>';
+        const lostPlain = won ? '' : (fell || !def.timeText ? ep.lose : ep.time);
+        box.innerHTML = log + (lostText ? '<p class="feedback no">' + fmt(lostText) + '</p>' + explainHtml(lostPlain) : '') + '<div class="stack bout-end"></div>';
         addButton(box.querySelector('.bout-end'), won ? 'Victory! Go on' : 'Go on', () => finishAction(id, won ? 'won' : 'lost'));
         box.querySelector('.bout-end button').focus();
         return;
       }
-      box.innerHTML = log + '<p class="feedback no">' + fmt(fell ? def.loseText : (def.timeText || def.loseText)) + '</p><div class="stack bout-end"></div>';
+      box.innerHTML = log + '<p class="feedback no">' + fmt(fell ? def.loseText : (def.timeText || def.loseText)) + '</p>' +
+        explainHtml(fell || !def.timeText ? ep.lose : ep.time) + '<div class="stack bout-end"></div>';
       const btns = box.querySelector('.bout-end');
       addButton(btns, 'Fight again', begin).focus();
       addButton(btns, 'Go on without winning', () => finishAction(id, 'lost'), 'secondary');
@@ -848,7 +861,7 @@
     }
     function intro() {
       box.innerHTML = '<p class="challenge-kind">' + esc(def.kicker || 'Chase') + '</p><h3>' + esc(def.title) + '</h3>' +
-        '<p>' + fmt(def.intro) + '</p>' +
+        '<p>' + fmt(def.intro) + '</p>' + explainHtml(def.introPlain) +
         '<p class="small-note">Each moment you have ' + secs + ' seconds to choose' + (secs > def.seconds ? ' (your Courage gives you 2 extra)' : '') + '. Read the clue in each moment. ' + esc(M.goal) + '</p>' +
         '<label class="relaxed"><input type="checkbox" id="relaxed"' + (lsGet(RELAXED_KEY) ? ' checked' : '') + '> Take your time (no countdown)</label>' +
         '<div class="stack chase-go"></div>';
@@ -860,7 +873,7 @@
       const st = def.steps[step];
       const relaxed = !!lsGet(RELAXED_KEY);
       box.innerHTML = meter() +
-        '<p class="chase-text" tabindex="-1">' + fmt(st.text) + '</p>' +
+        '<p class="chase-text" tabindex="-1">' + fmt(st.text) + '</p>' + explainHtml(st.plain) +
         (relaxed ? '' : '<div class="chase-timer" aria-hidden="true"><span></span></div><p class="small-note chase-secs" aria-live="off">' + secs + '</p>') +
         '<ul class="choices chase-opts"></ul>';
       renderedAt = Date.now();
@@ -937,8 +950,8 @@
     box.innerHTML =
       '<p class="challenge-kind">Practice: historical fencing</p>' +
       '<h3>' + esc(def.title) + '</h3>' +
-      '<p>' + fmt(def.intro) + '</p>' +
-      (def.quotes || []).map(q => '<blockquote class="source-quote"><p>“' + esc(q.text) + '”</p><cite>' + esc(q.who) + '</cite></blockquote>').join('') +
+      '<p>' + fmt(def.intro) + '</p>' + explainHtml(def.introPlain) +
+      (def.quotes || []).map(q => '<blockquote class="source-quote"><p>“' + esc(q.text) + '”</p><cite>' + esc(q.who) + '</cite></blockquote>' + explainHtml(q.plain)).join('') +
       (def.note ? '<p class="small-note">' + esc(def.note) + '</p>' : '') +
       (def.carried ? '<p class="small-note"><strong>Building on:</strong> ' + esc(def.carried) + '</p>' : '') +
       '<h4>You will need</h4><p>' + esc(def.equipment) + '</p>' +

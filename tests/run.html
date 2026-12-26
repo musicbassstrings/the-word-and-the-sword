@@ -25,7 +25,7 @@
   <script src="check-story.js"></script>
   <script>
     (function () {
-      var r = window.runStoryChecks(window.STORY_CHAPTERS || [], window.VERSES || {}, window.WS, { challenges: window.CHALLENGES || {}, actions: window.ACTIONS || {}, plain: window.PLAIN, review: window.REVIEW, figures: window.FIGURES });
+      var r = window.runStoryChecks(window.STORY_CHAPTERS || [], window.VERSES || {}, window.WS, { challenges: window.CHALLENGES || {}, actions: window.ACTIONS || {}, say: window.ACTION_SAY, sayPlain: window.ACTION_SAY_PLAIN, plain: window.PLAIN, review: window.REVIEW, figures: window.FIGURES });
       var out = document.getElementById('out');
       function add(cls, label, msg) {
         var li = document.createElement('li');

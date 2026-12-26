@@ -31,8 +31,10 @@
       intro: 'Sergeant Pryor plants his staff on the green. "Most men step first and strike after, and they are slow," he says. "Move your hands first. Add your body, and then your feet, only when the enemy is too far to reach. Learn it on the staff and it will serve you with the pike." Now it is your turn to try his drill.',
       quotes: [
         { text: 'The true fights be these: whatsoever is done with the hand before the foot or feet is true fight.',
-          who: 'George Silver, 1599', cite: 'silver-paradoxes-and-brief-instructions.txt:399' }
+          who: 'George Silver, 1599', cite: 'silver-paradoxes-and-brief-instructions.txt:399',
+          plain: '"The true fights" means the right ways to fight. The sentence means: any attack where your hand moves before your foot is the right way to fight. (It was written in 1599, so the English is old-fashioned.)' }
       ],
+      introPlain: 'Sergeant Pryor (an invented character, who trains the town\'s part-time soldiers) says most people step forward first and attack after, and that is slow. Instead, move your hands first. Lean your body in, and then step, only if the other person is too far away to reach. A pike was a very long spear that soldiers carried in battle; the same drill works with it. Now you try his drill.',
       equipment: 'A broom handle, a length of dowel or a walking stick (this is your staff). A cushion propped up at about the height of your face, on a sofa back or a chair, as your target. A small piece of masking tape to mark the floor. A clear space about three big steps long. You practise alone; no partner is needed.',
       safety: [
         'Tell a grown-up before you start.',

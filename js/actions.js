@@ -48,6 +48,27 @@
     breath: 'He waits, and so do you. You step back out of distance and get your breath.'
   };
 
+  /* Plain English for younger readers (the Explain button), one per SAY line.
+     The tests check every SAY key has one. Fields in a bout or chase:
+     introPlain, coachPlain (same keys as coach), endPlain {win, lose, time, wound},
+     and plain on a chase step. A plain never tells the player which move a tell
+     calls for: reading the tell is the game, and a feint can make it lie. */
+  const SAY_PLAIN = {
+    inTime: 'He started a big swing, and you hit him first, while he was still swinging.',
+    warded: 'You pushed his attack aside with your own weapon, then hit him before he was ready.',
+    double: 'You both hit each other at the same moment, so you both lose wind.',
+    doubleSaved: 'You both attacked at once, but your hands moved first and you stepped straight back, so his blow missed you.',
+    short: 'You stepped back out of reach, so his swing missed.',
+    slipped: 'You stepped back a little, so his jab did not reach you.',
+    chasedFalse: 'You moved to block the attack he showed you, but it was a fake. The real attack came from the other side.',
+    tooSlow: 'You started a big swing, but his jab was faster and hit you first.',
+    follows: 'You stepped back, but his long lunge reached you anyway. (A lunge is a long jab where the fencer leaps forward.)',
+    beat: 'He was just standing ready, so you knocked his weapon aside with a quick blow and hit him before he could recover.',
+    answered: 'You jabbed at him while he was ready for it. He blocked it and hit you back.',
+    watch: 'You both stood still, waiting. Nobody attacked.',
+    breath: 'He waited, so you stepped back out of reach and rested for a moment. You got some wind back.'
+  };
+
   const ACTIONS = {
     /* Training, in c1_spring: every route passes through it. */
     bout_pryor: {
@@ -55,6 +76,7 @@
       title: 'A bout with Sergeant Pryor',
       kicker: 'Training bout: ash staves',
       intro: '"Show me what you remember. Watch my body, not my staff: it will tell you what is coming. A big swing is slow, so thrust the moment he lifts. A thrust is quick, so ward it, then answer. If I wait, knock my staff aside and go in, or take your breath."',
+      introPlain: 'Sergeant Pryor (an invented character, who trains the town\'s part-time soldiers) wants to see what you have learned. "Watch my body" means: look at how he stands and moves, because that shows what attack is coming. A big swing is slow, so jab straight at him (a thrust) as soon as he raises his staff. A jab is fast, so block it ("ward" it, which means push his blow aside with your own staff), then hit back. If he just stands ready, knock his staff out of the way and hit him, or step back and rest ("take your breath" means get your breath back).',
       opponent: { name: 'Sergeant Pryor', short: 'Pryor', hp: 8 },
       playerHp: 4,
       honesty: 1,
@@ -87,6 +109,25 @@
         watch: '"Don\'t stand long waiting. Make me move, or I\'ll make you."',
         breath: '"Take your breath while you can. Wise."'
       },
+      coachPlain: {
+        inTime: 'Pryor means: that is right. A big swing is slow, so attack before it lands.',
+        warded: 'Pryor means: block first, then hit back. Not the other way round.',
+        double: 'Pryor means: you both got hit. With real weapons you could both be killed. Watch what he is about to do before you attack.',
+        doubleSaved: '"Hand before foot" is the drill you practised: move your hands first, then your feet. Pryor says that is why his blow missed you.',
+        short: 'Pryor means: stepping back kept you safe, but it did not hurt him. Next time, jab at him as soon as he raises his staff.',
+        slipped: 'Pryor means: good, you stepped back out of reach. Now step in and attack him.',
+        chasedFalse: 'Pryor means: because you keep blocking, he keeps faking. Watch his body to see what he will really do.',
+        tooSlow: 'Pryor means: he was jabbing and you started a big swing. A jab beats a swing every time.',
+        beat: 'Pryor means: yes. If your opponent just stands and waits, make him react by knocking his weapon aside.',
+        answered: 'Pryor means: he was ready for your jab. When someone is standing ready, knock his staff out of the way first, then jab.',
+        watch: 'Pryor means: do not just stand there waiting. Attack, or he will.',
+        breath: 'Pryor means: it was wise to rest and get your breath back while you had the chance.'
+      },
+      endPlain: {
+        win: 'You hit Pryor\'s fingers and he stops the bout, smiling. ("Grounds his staff" means he rests its end on the ground.) He says you read his moves well, and tells you to remember it in a real fight, against someone who is not your friend.',
+        lose: 'Pryor touches your chest with his staff one last time: in a real fight, you would have been killed. He jokes that you are still much better than you were a year ago, and reminds you to always watch your opponent.',
+        time: 'Time ran out. You were not beaten, but Pryor scored more hits. He tells you to watch your opponent, and then attack.'
+      },
       winText: 'Your staff raps Pryor\'s knuckles, and he steps back and grounds his staff, grinning. "Enough! You read me like a book. Remember it when the other man is not your friend."',
       loseText: 'Pryor\'s staff taps your chest for the last time. "Dead," he says cheerfully. "But not as dead as you\'d have been a year ago. Read the man, lad. Always read the man."',
       timeText: 'Pryor grounds his staff. "Time. You kept your skin, but I had the better of it. Read the man, lad, and then go in."',
@@ -101,6 +142,7 @@
       title: 'The scholar on the road',
       kicker: 'Fight: your staff against his rapier',
       intro: 'He comes at you with his rapier, and your men step back to give you room. Watch his body. He has been taught by a fencing master, and he may feint: show you one stroke and give you another.',
+      introPlain: 'The scholar (an invented character, a Royalist student guarding the silver) attacks you with his rapier, a long, thin sword made mostly for stabbing. You only have a wooden staff. Your men step back to watch. Look at how he stands and moves to see what attack is coming. A fencing teacher has trained him, so he may "feint": pretend to make one attack, then make a different one. "His point" means the sharp tip of his sword.',
       opponent: { name: 'the scholar', short: 'The scholar', hp: 8 },
       playerHp: 4,
       honesty: 0.75,
@@ -129,6 +171,12 @@
         journal: [{ type: 'event', title: 'The plate on the road', text: 'You stopped a cart of college silver bound for the King, and disarmed the young scholar who guarded it, with nothing but an ash staff against his rapier.' }] },
       onLose: { flags: ['lostToLacey'],
         journal: [{ type: 'event', title: 'The plate on the road', text: 'You fought the young scholar guarding a cart of college silver, and he got the better of you. Your men took the cart while he was busy with you.' }] },
+      endPlain: {
+        win: 'You hit his sword hand hard, and his rapier flies out of it and lands in the road. Before he can pick it up, your staff is pointed at his chest, and he gives up.',
+        lose: 'He pushes your staff aside and gets too close for you to use it. You trip and fall into the ditch beside the road, with his sword pointed at your chest. He does not hurt you. While you were fighting, your men took the cart.',
+        time: 'Neither of you could beat the other. While he was busy fighting you, your men took the cart.',
+        wound: 'His sword gets past your staff and cuts your forearm, and your hand is too hurt to hold the staff. He could strike again but chooses not to. Your men took the cart, and one of them ties up your arm with his neckcloth (a cloth worn around the neck, like a scarf).'
+      },
       // A wound is also a loss: onLose applies first, then this.
       onWound: { flags: ['wounded', 'laceyWound'],
         journal: [{ type: 'event', title: 'Wounded on the road', text: 'The scholar\'s rapier wounded your forearm. He could have struck again while you were down, and did not. Until the wound heals it costs you 1 wind in any fight.' }] }
@@ -141,6 +189,7 @@
       title: 'The Proctor at the door',
       kicker: 'Hide the press',
       intro: 'The door is barred, but it will not hold long, and every sheet of unlicensed work in this room could cost the journeyman his trade and you your place at college. Will is already moving. Choose fast, and think: where would a searcher look, and where would he not?',
+      introPlain: 'The Proctor (a university officer who keeps order among the students) and his men are at the door. You and Will have been printing a newsbook (an early kind of newspaper) without the government\'s permission, which is against the law. If they find it, the journeyman (a trained printer who works for wages) could lose his trade, and you could be sent away from college. The door is held shut with a wooden bar, but it will not last long. Choose fast. Think about where someone searching the room would look, and where he would not.',
       seconds: 6,
       courageBonus: { need: 3, seconds: 2 },
       startGap: 3,
@@ -157,6 +206,7 @@
             { text: 'Leave them: they are only news', after: 'News printed without licence is still a crime.' }
           ] },
         { text: 'The forme, the iron frame of set type for the newsbook, is still locked on the bed of the press. Any printer can read type backwards at a glance.',
+          plain: 'Type is the small metal letters a printer lines up to print a page. They are set back to front, but any printer can read them easily. The forme holds the newsbook\'s letters, still in place. The pie-box is a box of loose, mixed-up letters.',
           options: [
             { text: 'Unlock it and tip the type into the pie-box of jumbled letters', ok: true, after: 'A thousand letters rattle into the box, and the newsbook is gone for good.' },
             { text: 'Throw a cloth over the press', after: 'A cloth over a press is the first thing a searcher lifts.' }
@@ -167,6 +217,7 @@
             { text: 'Hide it too', after: 'A printing shop with nothing on its press at midnight looks guiltier than one with something.' }
           ] },
         { text: 'The ink balls, the leather pads for inking the type, are wet and black. So are your hands.',
+          plain: 'Inky hands would show you had been printing. Lye is a strong cleaning liquid that stings the skin.',
           options: [
             { text: 'Drop the balls in the soaking tub and scrub your hands in the lye', ok: true, after: 'Lye stings, but your hands come up nearly clean.' },
             { text: 'Wipe your hands on your gown', after: 'Now your scholar\'s gown is striped with fresh ink.' }
@@ -179,6 +230,10 @@
       ],
       winText: 'Will lifts the bar. The Proctor and two of his men push in with lanterns and stare round the room: a press set with Latin grammar, a stack of clean paper, a sizar yawning over his grammar. The Proctor turns over a few sheets, sniffs the air, and goes away again with a warning to keep scholars\' hours. When the door shuts, Will slides down the wall and laughs until he cries.',
       loseText: 'The bar gives. The Proctor holds up a wet newsbook sheet in the lantern-light and reads the headline aloud. The journeyman is fined, Will\'s master docks his wages for a month, and you are summoned before your tutor and gated in college for a week. The press is silent for a week. Then it starts again.',
+      endPlain: {
+        win: 'The Proctor\'s men search the room but find only a schoolbook on the press, clean paper, and a sizar (a poor student who pays his way by serving others) yawning over his book. The Proctor warns you to keep scholars\' hours (be back in college at night, as the rules say) and leaves. Will is so relieved he laughs until he cries.',
+        lose: 'The Proctor finds a wet newsbook page. The journeyman is fined, Will loses a month\'s pay, and you are "gated": not allowed to leave college for a week. A week later, the secret printing starts again.'
+      },
       onWin: { flags: ['raidHidden'], stats: { courage: 1 },
         journal: [{ type: 'event', title: 'The Proctor\'s raid', text: 'When the Proctor\'s men came to Will\'s press by night, you hid the unlicensed newsbook in time.' }] },
       onLose: { flags: ['raidCaught'],
@@ -191,6 +246,7 @@
       title: 'Through the lanes of Cambridge',
       kicker: 'Chase',
       intro: 'He has a start on you, and he knows these lanes. Every moment you must choose, and quickly: read what the lane tells you.',
+      introPlain: 'The man you are chasing got a head start, and he knows these narrow streets ("lanes") well. Every few seconds you must choose what to do next. Look for clues in what you see and hear.',
       seconds: 7,
       courageBonus: { need: 3, seconds: 2 },
       startGap: 3,
@@ -214,6 +270,7 @@
             { text: 'Push through the crowded taproom', after: 'A drinker spills his ale down you and wants to argue about it.' }
           ] },
         { text: 'At the river he leaps into a flat-bottomed fen boat tied at the bank and pushes off. It drifts downstream toward a footbridge fifty yards away.',
+          plain: 'A fen boat is a flat boat used on the shallow rivers and marshes around Cambridge. Downstream means the way the river flows.',
           options: [
             { text: 'Run for the footbridge and meet him there', ok: true, after: 'You reach the bridge before the boat does, and he has to scramble ashore below you.' },
             { text: 'Untie another boat', after: 'The knot is wet and tight, and by the time it gives he is well away.' },
@@ -237,6 +294,10 @@
       ],
       winText: 'You catch him by the collar under the lantern at the river gate. He is no older than Will, and shaking. "It\'s not mine," he gasps. "The Bursar gave it me. Four cups and a salt. I was only to take it to a man on the road."',
       loseText: 'He slips through the river gate and slams it behind him, and by the time you have it open there is nothing but the sound of hooves on the road out of town.',
+      endPlain: {
+        win: 'You catch him. He is only a frightened young servant. He says the silver is not his: the Bursar (the college officer in charge of its money) gave it to him to carry to a man on the road. "A salt" is a fancy silver dish for holding salt at the table.',
+        lose: 'He gets through the gate by the river and shuts it behind him. By the time you open it, he has ridden away on a horse.'
+      },
       onWin: { flags: ['caughtCourier'], stats: { courage: 1 } },
       onLose: { flags: ['courierEscaped'],
         journal: [{ type: 'event', title: 'The chase', text: 'You chased a college servant carrying silver through the lanes of Cambridge, but he escaped over the river.' }] }
@@ -245,4 +306,5 @@
 
   root.ACTIONS = ACTIONS;
   root.ACTION_SAY = SAY;
+  root.ACTION_SAY_PLAIN = SAY_PLAIN;
 })(typeof window !== 'undefined' ? window : globalThis);
