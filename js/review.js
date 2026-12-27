@@ -145,7 +145,7 @@
     { id: 'r1_genevanotes', chapter: 1, journal: 'genevaNotes',
       q: 'Why did King James I dislike the Geneva Bible\'s notes?',
       answer: 'Some approved of disobeying rulers who commanded what God forbade', wrongs: ['They were printed in Latin', 'They gave the bishops too much power', 'They left out the Psalms'],
-      explain: 'A few notes approved of disobeying rulers who commanded what God forbade. The King James Version of 1611 was printed without notes.' }
+      explain: 'A few notes approved of disobeying rulers who commanded what God forbade. The King James Version of 1611 was printed without such notes. The quarrel was over the notes: both Bibles gave the English people God\'s Word in their own language.' }
   ];
 
   const recall = {

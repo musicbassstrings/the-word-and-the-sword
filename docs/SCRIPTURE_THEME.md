@@ -3,6 +3,11 @@
 ## What drives the hero
 Scripture in plain English, open to ploughman and magistrate alike, and a church reformed according to it. This is the reason the hero trains, serves and endures.
 
+## Why the English Bible matters (owner's decision, December 2026)
+Why was it important that the Bible was translated into English by men who sacrificed their time and safety? Because it is essential that the people, and not only a few elites, understand God's Word and apply it internally (hearts and lives) and externally (society and statecraft).
+
+**Never set translations against each other.** In this game and its companion, no faithful English translation is shown as faulty and another as good: not in the story, choices, puzzles, quizzes, journal or explanations. Wycliffe, Tyndale, the Great Bible, the Geneva Bible and the King James Version are one continuing labour to give the people God's Word. History may record that King James disliked some Geneva marginal notes; make clear that the dispute was over the notes and the power of kings, not over the Scripture text. Characters read Scripture for its meaning and to obey it, never as a mere codebook.
+
 ## The game's main themes (owner's decision, December 2026)
 Keep these at the centre of the story and of the choices. Peace, unity and tolerance between factions are not the point, and choices should not reward them for their own sake.
 1. **Puritan fervour for following God's Word.** The Bible in the common tongue, read, understood and obeyed.

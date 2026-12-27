@@ -96,7 +96,7 @@ window.STORY_CHAPTERS.push({
           to: 'c1_drill',
           effects: { flags: ['knowsNotes'],
             journal: [{ key: 'genevaNotes', type: 'history', title: 'The Geneva notes',
-              text: 'A few of the Geneva Bible\'s marginal notes approved of disobeying rulers who commanded what God forbade. King James I disliked such notes, and the King James Version of 1611 was printed without them. Many Puritan households kept reading the Geneva Bible.' }] } }
+              text: 'A few of the Geneva Bible\'s marginal notes approved of disobeying rulers who commanded what God forbade. King James I disliked such notes, and the King James Version of 1611 was printed without them. The quarrel was over the notes, not over God\'s Word. Both Bibles were the work of careful scholars who drew on Tyndale, and both put the Scriptures into the hands of the English people.' }] } }
       ]
     },
 
@@ -352,10 +352,11 @@ window.STORY_CHAPTERS.push({
     /* ------------------------------------------------------------------ */
     c1_spring: {
       when: 'Huntingdon, April 1641',
-      characters: ['pryor'],
+      characters: ['pryor', 'thorne'],
       text: [
         { if: { flags: ['floodSwept'] }, text: 'Your chest is sore from the flood all through March, but by April you are yourself again.' },
         'By spring, the news from London has changed things for Master Hale. His case before the archdeacon\'s court has quietly been dropped. Parliament met in November. In December fifteen thousand Londoners petitioned it to pull up the bishops\' government root and branch, and before Christmas it impeached Archbishop Laud. In March it sent him to the Tower. The church\'s officers walk softly now.',
+        'On market day you pass Gideon Thorne outside his father\'s tannery. He is telling a knot of lads how he once saved the whole drill green from a powder keg. When he sees you, he stops, smiles, and touches his cap, as pleasant as you please. The lads laugh at something he says after you have gone by.',
         'One evening in April, Sergeant Pryor leans on your gate with two ash staves over his shoulder. The news from London is all of the Earl of Strafford, the King\'s great minister, on trial for his life before Parliament, and Pryor has been reading it in the alehouse.',
         '"They will have his head, or the King will lose London," he says. "Either way, England will want soldiers before long." He tosses you a staff. "A year since the powder keg. Let us see what your hands have learned. One bout."'
       ],
@@ -654,7 +655,7 @@ window.STORY_CHAPTERS.push({
       characters: ['edmund'],
       text: [
         'You walk by the river behind the colleges. The willows are coming green, and Edmund is not laughing.',
-        'He takes your pocket Testament and finds the place without looking. "Your own Geneva says it, cousin. I won\'t even use the King\'s Bible against you."'
+        'He takes your pocket Testament and finds the place without looking. "Paul says it here, cousin, in your Bible and in mine. It is the same Word in both."'
       ],
       verse: 'rom13_1',
       textAfter: [
@@ -1003,8 +1004,8 @@ window.STORY_CHAPTERS.push({
         { if: { flags: ['foot'] }, text: 'By October, your regiment is marching west to join the Earl of Essex, who is hunting the King\'s army across the Midlands.' },
         'You carry your grandfather\'s Bible, the verses you have learned, and the faces of the people you have left behind. You do not know what lies ahead. The lantern shows only the next step.',
         'Somewhere across the sea, in Massachusetts and Connecticut, men are building on the same Lord and the same Book.',
-        { if: { flags: ['horse'] }, text: 'Somewhere on the road west, you find a note tucked deep in your saddlebag, unsigned, in a hand you do not know. Someone must have put it there before you rode out: *Your cousin has gone to the King\'s horse. There are those on your own side who will make use of it.*' },
-        { if: { flags: ['foot'] }, text: 'Somewhere on the road west, you find a note tucked deep in your knapsack, unsigned, in a hand you do not know. Someone must have put it there before you marched: *Your cousin has gone to the King\'s horse. There are those on your own side who will make use of it.*' },
+        { if: { flags: ['horse'] }, text: 'Somewhere on the road west, you find a note tucked deep in your saddlebag, unsigned, in a hand you cannot place. Someone must have put it there before you rode out: *Your cousin has gone to the King\'s horse. There are those on your own side who will make use of it.* Yet something in the hook of its letters nags at you, and you cannot say why.' },
+        { if: { flags: ['foot'] }, text: 'Somewhere on the road west, you find a note tucked deep in your knapsack, unsigned, in a hand you cannot place. Someone must have put it there before you marched: *Your cousin has gone to the King\'s horse. There are those on your own side who will make use of it.* Yet something in the hook of its letters nags at you, and you cannot say why.' },
         '*Next: Chapter 2, First Blood. Edgehill, 23 October 1642.*'
       ]
     }

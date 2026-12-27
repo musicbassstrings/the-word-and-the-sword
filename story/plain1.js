@@ -148,6 +148,7 @@ Object.assign(window.PLAIN, {
     text: [
       'Your chest hurts from the flood all through March, but by April you are well again.',
       'By spring, news from London has changed things for Master Hale. The church court has dropped its case against Master Hale. Parliament first met in November 1640. In December about 15,000 Londoners signed the "Root and Branch" petition (a real petition), asking Parliament to get rid of bishops completely, like pulling up a plant by its roots. That same month Parliament impeached (formally accused) William Laud (a real person), the Archbishop of Canterbury, who led the bishops\' crackdown on Puritans, and in March 1641 it locked him up in the Tower of London. Now the church officials are careful not to make trouble.',
+      'On market day you walk past Gideon Thorne (an invented character), the tanner\'s son you shamed at the powder keg, outside his father\'s tannery (a workshop that turns animal skins into leather). He is bragging to a group of boys that he saved everyone from the powder keg, which is the opposite of what happened. When he sees you, he smiles and tips his cap politely, but after you pass, the boys laugh at something he says about you. He is friendly to your face and mocks you behind your back.',
       'One evening in April 1641, Sergeant Pryor leans on your gate with two wooden staffs. Everyone is talking about the Earl of Strafford (a real person), the King\'s most powerful advisor, who is on trial for his life before Parliament in London.',
       'Pryor thinks Parliament will execute Strafford, or the King will lose control of London. Either way, England will need soldiers soon. He tosses you a staff: it has been a year since the powder keg, and he wants to see if your training has worked. Time for a practice fight.'
     ]
@@ -269,7 +270,7 @@ Object.assign(window.PLAIN, {
   c1_debate2: {
     text: [
       'You walk with your cousin Edmund by the river behind the Cambridge colleges. The willow trees are turning green, but Edmund is serious.',
-      'He opens your own pocket New Testament to the verse he wants. He won\'t even use the King James Bible (the 1611 translation the King\'s churches used) against you; he\'ll use your Geneva Bible.'
+      'He opens your own pocket New Testament to the verse he wants. He says Paul (the apostle who wrote the letter to the Romans) teaches this in your Bible and in his. You read the Geneva Bible and Edmund reads the King James Bible (the 1611 translation read in the churches), but both are God\'s Word in English.'
     ],
     textAfter: [
       'Edmund argues that King Charles is the authority God has put in place. Parliament has rights, and the King should listen to it, but fighting against the King is rebellion, which the Bible calls a serious sin.',
@@ -413,8 +414,8 @@ Object.assign(window.PLAIN, {
       'By October 1642, your regiment is marching west to join the Earl of Essex, Parliament\'s commander, who is chasing the King\'s army across the Midlands (the middle of England).',
       'You carry your grandfather\'s Bible, the verses you memorized, and memories of the people you love. You don\'t know what\'s coming. Like the lantern in Psalm 119, God shows only the next step.',
       'Far away in Massachusetts and Connecticut, the Puritan colonists in America are building their new life on the same Lord and the same Bible.',
-      'On the road west, you find an unsigned note hidden in your saddlebag. Someone slipped it in before you left. It says your cousin has joined the King\'s cavalry, and some people on your own side will use that against you. Someone is out to get you, and you don\'t know who.',
-      'On the road west, you find an unsigned note hidden in your knapsack (a soldier\'s backpack). Someone slipped it in before you left. It says your cousin has joined the King\'s cavalry, and some people on your own side will use that against you. Someone is out to get you, and you don\'t know who.',
+      'On the road west, you find an unsigned note hidden in your saddlebag. Someone slipped it in before you left. It says your cousin has joined the King\'s cavalry, and some people on your own side will use that against you. Someone is out to get you, and you don\'t know who. But the hooked shape of the handwriting reminds you of something, and you can\'t quite remember what.',
+      'On the road west, you find an unsigned note hidden in your knapsack (a soldier\'s backpack). Someone slipped it in before you left. It says your cousin has joined the King\'s cavalry, and some people on your own side will use that against you. Someone is out to get you, and you don\'t know who. But the hooked shape of the handwriting reminds you of something, and you can\'t quite remember what.',
       'Next comes Chapter 2, "First Blood": the Battle of Edgehill, the first big battle of the English Civil War, fought on October 23, 1642.'
     ]
   }
