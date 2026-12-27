@@ -59,14 +59,20 @@ Object.assign(window.PLAIN, {
     ]
   },
 
+  c1_keg_blast: {
+    text: [
+      'You yell for Sergeant Pryor. He turns and runs, but he is too far away. Your yell startles Thorne, his hand jerks, and one spark falls into the open barrel of gunpowder.',
+      'The gunpowder explodes. Everything goes bright white and then quiet. You are killed instantly, without feeling anything.',
+      'This is the end of your story. Pryor was too far away to help in time. Only you were close enough to stop the spark yourself. Go back and choose again.'
+    ]
+  },
+
   c1_keg: {
     text: [
-      'You move fast enough. You knock his arm away, and the burning cord lands safely in the wet grass.',
-      'You grab for his arm, but Thorne pulls away and the burning cord falls on the edge of the barrel. You brush it off with your bare hand. It works, but the sparks burn your knuckles.',
-      'You yell for Sergeant Pryor. He runs over incredibly fast, grabs the burning cord out of Thorne\'s hand, and stamps it out.',
+      'You move fast enough. You grab the cord behind the burning end, yank it out of his hand, and stamp the burning tip out in the wet grass.',
+      'You grab for the cord, but Thorne pulls away and the burning cord falls on the edge of the barrel. You brush it off with your bare hand. It works, but the sparks burn your knuckles.',
       'You grab the barrel\'s wooden lid and slam it on, so the sparks can\'t reach the gunpowder. Thorne looks foolish, and the watching girls laugh at him.',
       'Everyone goes quiet. Sergeant Pryor makes Thorne thank you, because you just saved both their lives: an exploding powder barrel would have killed people. "Bread and coffin" means soldiers can\'t fight without gunpowder, but it can also kill them. Thorne says thank you, but you can tell he is angry and embarrassed.',
-      'Everyone goes quiet. Pryor, still holding Thorne by the collar, makes him thank you: by calling out, you saved both their lives. "Bread and coffin" means soldiers can\'t fight without gunpowder, but it can also kill them. Thorne says thank you, but you can tell he is angry and embarrassed.',
       'Thorne used to be the strongest boy at drill and the sergeant\'s favorite. Now he tells the girls you just got lucky, and he wants to prove he is the better soldier. He laughs it off in public. But when he passes you at the gate, he leans close, smiling, and quietly warns you that he never forgets a "debt" and will get even when nobody is looking. Then he walks off laughing, so anyone watching would think he was being friendly. He is proud, he holds grudges, and he is sneaky about it.',
       'Pryor bandages your burned hand himself. He says you were brave but too slow, because you made up your mind before your hand moved. He promises to train that out of you (that is what the staff lesson coming up is about). The burn hurts for a week.',
       'Afterwards Pryor shows everyone a little book called *The Swedish Discipline* (a real book, printed in London in 1632, when you were about seven). It is about Gustavus Adolphus (a real person), the King of Sweden, who led the Protestant side in a huge European war until he was killed in battle in 1632. His army was famous for hard practice, horsemen who charged right into the enemy with swords instead of stopping to shoot, strict rules against stealing and swearing, and prayers every morning and evening. Looking at Thorne, Pryor says soldiers who pray and train together don\'t run away, and they don\'t play with fire.',

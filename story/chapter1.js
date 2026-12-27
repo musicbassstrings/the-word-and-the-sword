@@ -123,21 +123,20 @@ window.STORY_CHAPTERS.push({
         { key: 'dutchRevolt', type: 'history', title: 'The Dutch Revolt',
           text: 'The Dutch rose against Spanish rule in 1568, fighting for self-government and the Protestant faith; the war lasted until 1648. Thousands of English volunteers served with the Dutch. The Dutch city of Leiden sheltered the English Separatists later called the Pilgrims from 1609 until they sailed for New England in 1620.' }
       ],
-      // The chapter's first peril check, against the clock. Every choice works out; only the cost differs.
-      timed: { seconds: 6, onTimeout: 1, prompt: 'One spark, and the keg blows up. Act now!' },
+      // The chapter's first peril check, against the clock. Acting yourself saves the green (the cost
+      // differs); calling for Pryor, or freezing until time runs out, ends in disaster (c1_keg_blast).
+      timed: { seconds: 8, onTimeout: 1, prompt: 'One spark, and the keg blows up. Act now!' },
       choices: [
-        { text: 'Grab his arm and knock the match away.',
+        { text: 'Grab the match out of his hand.',
           to: 'c1_keg',
           check: { stat: 'courage', need: 2,
             plus: [{ flags: ['promise'], n: 1, label: 'your promise to Mother' }] },
           effects: { flags: ['kegGrab', 'thorneGrudge'], stats: { courage: 1 },
-            journal: [{ key: 'ev_keg', type: 'event', title: 'The powder keg', text: 'On the drill green you knocked a burning match away from an open powder keg. Gideon Thorne, the tanner\'s son, had to thank you in front of everyone. He has not forgiven you for it.' }] },
+            journal: [{ key: 'ev_keg', type: 'event', title: 'The powder keg', text: 'On the drill green you snatched a burning match out of Gideon Thorne\'s hand as he swung it over an open powder keg. Thorne, the tanner\'s son, had to thank you in front of everyone. He has not forgiven you for it.' }] },
           fail: { effects: { flags: ['kegGrab', 'kegBurn', 'thorneGrudge'],
             journal: [{ key: 'ev_keg', type: 'event', title: 'The powder keg', text: 'On the drill green you swept a burning match off an open powder keg with your bare hand, and burned your knuckles doing it. Sergeant Pryor said you were brave but slow: your heart moved before your hand. Gideon Thorne has not forgiven you for shaming him.' }] } } },
         { text: 'Shout for Sergeant Pryor.',
-          to: 'c1_keg',
-          effects: { flags: ['kegShout', 'thorneGrudge'], stats: { trust: 1 },
-            journal: [{ key: 'ev_keg', type: 'event', title: 'The powder keg', text: 'On the drill green you shouted a warning when Gideon Thorne swung a burning match over an open powder keg, and Sergeant Pryor reached him in time. Thorne blames you for his shame.' }] } },
+          to: 'c1_keg_blast' },
         { text: 'Snatch up the keg\'s lid and slam it down.',
           to: 'c1_keg',
           effects: { flags: ['kegLid', 'thorneGrudge'], stats: { leadership: 1 },
@@ -146,16 +145,30 @@ window.STORY_CHAPTERS.push({
     },
 
     /* ------------------------------------------------------------------ */
+    // Game over: calling for Pryor (or freezing) is too slow. The player goes back to the drill green.
+    c1_keg_blast: {
+      when: 'Huntingdon, 1640',
+      title: 'Too Late',
+      characters: ['pryor', 'thorne'],
+      text: [
+        '"Sergeant!" you cry. Pryor turns at the sound and starts to run, but forty paces is too far. Thorne jumps at your shout, the match dips, and a single spark falls into the open keg.',
+        'There is a flash brighter than noon, and a roar you feel more than hear. The world goes white, then silent. You never feel the ground.',
+        'Here your story ends, before it has well begun. Sergeant Pryor could not cover forty paces in a heartbeat. Only someone standing beside the keg could stop that spark, and you were the one standing there.'
+      ],
+      choices: [
+        { text: 'Go back to the drill green and try again.', to: 'c1_drill' }
+      ]
+    },
+
+    /* ------------------------------------------------------------------ */
     c1_keg: {
       when: 'Huntingdon, 1640',
       characters: ['pryor', 'thorne'],
       text: [
-        { if: { flags: ['kegGrab'], notFlags: ['kegBurn'] }, text: 'There is no time to think. You knock his arm up and away, and the match flies, spitting, into the wet grass.' },
-        { if: { flags: ['kegBurn'] }, text: 'You lunge for his arm, but Thorne twists away, laughing, and the glowing match drops onto the rim of the keg. You sweep it off with your bare hand. It spits sparks across your knuckles before it lands, hissing, in the wet grass.' },
-        { if: { flags: ['kegShout'] }, text: '"Sergeant!" you bellow. Pryor turns, sees, and crosses the green faster than you have ever seen a man move. He tears the match from Thorne\'s hand and grinds it out under his heel.' },
+        { if: { flags: ['kegGrab'], notFlags: ['kegBurn'] }, text: 'There is no time to think. You close your hand on the cord below the glowing end and wrench it out of his fingers, and grind the burning tip into the wet grass under your heel.' },
+        { if: { flags: ['kegBurn'] }, text: 'You snatch at the match, but Thorne twists away, laughing, and the glowing cord drops onto the rim of the keg. You sweep it off with your bare hand. It spits sparks across your knuckles before it lands, hissing, in the wet grass.' },
         { if: { flags: ['kegLid'] }, text: 'You snatch the lid out of the grass and slam it down on the keg with both hands. The match swings harmlessly over solid oak. Thorne stares at you, then at the lid, and the girls on the wall start to laugh at him.' },
-        { if: { notFlags: ['kegShout'] }, text: 'For a moment the whole green is silent. Then Sergeant Pryor walks over, very slowly, and looks at Thorne for a long while. "Powder is a soldier\'s bread and his coffin both," he says. "That boy has just saved your life and mine, and you will thank him." Thorne thanks you. His eyes say something else.' },
-        { if: { flags: ['kegShout'] }, text: 'For a moment the whole green is silent. "Powder is a soldier\'s bread and his coffin both," Pryor says, still holding Thorne by the collar. "That boy had the sense to call out, and saved your life and mine. You will thank him." Thorne thanks you. His eyes say something else.' },
+        'For a moment the whole green is silent. Then Sergeant Pryor walks over, very slowly, and looks at Thorne for a long while. "Powder is a soldier\'s bread and his coffin both," he says. "That boy has just saved your life and mine, and you will thank him." Thorne thanks you. His eyes say something else.',
         'Until this morning Thorne was the strongest lad on the green and the one Pryor praised. Later, you hear him tell the girls on the wall that you were lucky, and that one day the whole town will see which of you is the better soldier. He says it with a laugh. But as he passes you at the churchyard gate, he stops close, smiling, and says quietly, "I don\'t forget a debt, scholar. I pay it back when nobody is looking." Then he is gone, laughing again with his friends, and anyone watching would think he had wished you good day.',
         { if: { flags: ['kegBurn'] }, text: 'Afterwards Pryor binds your blistered hand himself. "Brave, but slow," he says. "Your heart moved first and your hand after. We will mend the order of that." The burn stings for a week.' },
         'When the green has settled, Pryor takes a battered little book from his coat: *The Swedish Discipline*, printed in London when you were a small boy. It tells how Gustavus Adolphus, King of Sweden and the great Protestant captain of the German wars, made his army the terror of Europe: drill until every man knows his place, horsemen who charge home with the sword instead of halting to fire their pistols, no plunder and no swearing, and prayers in every regiment morning and evening. He looks hard at Thorne. "An army that prays together and drills together does not run," he says. "And it does not play with fire."',
