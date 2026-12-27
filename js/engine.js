@@ -348,7 +348,7 @@
       '<h1 class="scene-title' + (sc.title ? '' : ' sr-only') + '" tabindex="-1">' + (sc.title ? fmt(sc.title) : esc(sc.when || ('Chapter ' + ch.id))) + '</h1>' +
       (changes.length ? '<p class="changes" role="status"><span class="changes-label">What changed:</span> ' +
         changes.map(m => '<span class="chg' + (/ -\d+$|^Lost/.test(m) ? ' down' : / \+\d+$|^(Verse|Received|Remembered)/.test(m) ? ' up' : '') + '">' + esc(m) + '</span>').join(' ') + '</p>' : '') +
-      (speechOk() ? '<div class="read-aloud"><button type="button" class="link-btn" id="read-aloud">Read aloud</button></div>' : '') +
+      (speechOk() ? '<div class="read-aloud" id="read-aloud" role="group" aria-label="Read aloud"></div>' : '') +
       '<div class="scene-text">' +
       paras(sc.text, plainFor(S.scene, 'text')) +
       (sc.verse ? verseHtml(sc.verse) + versePlainHtml(sc.verse) : '') +
@@ -380,7 +380,7 @@
     app.innerHTML = html;
     renderedAt = Date.now();
     const ra = document.getElementById('read-aloud');
-    if (ra) ra.addEventListener('click', () => toggleReading(ra));
+    if (ra) setupReader(ra);
 
     if (pendingAction && !sc.chapterEnd) {
       startAction(acId, document.getElementById('action'));
@@ -644,21 +644,103 @@
 
   /* ---------- Read aloud (the browser's own voice; nothing is downloaded) ---------- */
   function speechOk() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; }
-  function stopReading() { try { if (speechOk()) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
-  function toggleReading(btn) {
-    if (!speechOk()) return;
-    if (window.speechSynthesis.speaking) { stopReading(); btn.textContent = 'Read aloud'; return; }
+  // The voice cannot jump to a time, so the text is read one sentence at a time.
+  // Pause remembers the sentence and Resume starts it again; Back and Ahead move
+  // by an estimated 10 seconds (the voice reads about 15 letters a second).
+  const READ_CPS = 15, READ_SKIP = 10;
+  const reader = { list: [], idx: 0, state: 'idle', token: 0, startedAt: 0, utter: null, box: null };
+  function readDur(i) { return reader.list[i].length / READ_CPS; }
+  function readStart(i) { let s = 0; for (let k = 0; k < i; k++) s += readDur(k); return s; }
+  function stopReading() {
+    reader.token++;
+    reader.state = 'idle'; reader.idx = 0; reader.utter = null;
+    try { if (speechOk()) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    drawReader();
+  }
+  function readSentences() {
     // Read the story paragraphs and the verse, not the plain-English boxes.
     const parts = Array.from(app.querySelectorAll('.scene-text > p, .scene-text > .verse p, .scene-text > .verse cite'))
-      .map(el => el.textContent.replace(/·/g, ',')).filter(Boolean);
-    if (!parts.length) return;
-    btn.textContent = 'Stop reading';
-    parts.forEach((t, i) => {
-      const u = new SpeechSynthesisUtterance(t);
-      u.rate = 0.95;
-      u.lang = 'en-GB';
-      if (i === parts.length - 1) u.onend = () => { if (document.body.contains(btn)) btn.textContent = 'Read aloud'; };
-      window.speechSynthesis.speak(u);
+      .map(el => el.textContent.replace(/·/g, ',').trim()).filter(Boolean);
+    const out = [];
+    parts.forEach(t => (t.match(/[^.!?]+[.!?]+["'\u201d\u2019)]*\s*|[^.!?]+$/g) || [t])
+      .forEach(s => { s = s.trim(); if (s) out.push(s); }));
+    return out;
+  }
+  function speakCurrent() {
+    const my = ++reader.token;
+    try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    if (reader.idx >= reader.list.length) { stopReading(); return; }
+    const u = new SpeechSynthesisUtterance(reader.list[reader.idx]);
+    u.rate = 0.95;
+    u.lang = 'en-GB';
+    u.onend = () => {
+      if (my !== reader.token || reader.state !== 'playing') return;   // stopped, paused or skipped
+      reader.idx++;
+      speakCurrent();
+    };
+    reader.utter = u;   // keep a reference, or some browsers drop the end event
+    reader.state = 'playing';
+    reader.startedAt = Date.now();
+    window.speechSynthesis.speak(u);
+    drawReader();
+  }
+  function readerPos() {
+    const elapsed = reader.state === 'playing' ? Math.min((Date.now() - reader.startedAt) / 1000, readDur(reader.idx)) : 0;
+    return readStart(reader.idx) + elapsed;
+  }
+  function readerSkip(dir) {
+    if (reader.state === 'idle' || !reader.list.length) return;
+    const target = Math.max(0, readerPos() + dir * READ_SKIP);
+    let i = 0;
+    while (i < reader.list.length - 1 && readStart(i + 1) <= target) i++;
+    if (dir > 0) {
+      if (target >= readStart(reader.list.length)) { stopReading(); return; }   // past the end
+      i = Math.max(i, reader.idx + 1);
+      if (i >= reader.list.length) { stopReading(); return; }
+    }
+    reader.idx = i;
+    if (reader.state === 'playing') speakCurrent();
+    else drawReader();
+  }
+  function readerPause() {
+    if (reader.state === 'playing') {
+      reader.token++;
+      reader.state = 'paused';
+      try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+      drawReader();
+    } else if (reader.state === 'paused') speakCurrent();
+  }
+  function drawReader() {
+    const box = reader.box;
+    if (!box || !document.body.contains(box)) return;
+    if (reader.state === 'idle') {
+      box.innerHTML = '<button type="button" class="link-btn" data-r="play">Read aloud</button>';
+    } else {
+      box.innerHTML =
+        '<button type="button" class="link-btn" data-r="back" aria-label="Back 10 seconds">&laquo; 10s</button>' +
+        '<button type="button" class="link-btn" data-r="pause">' + (reader.state === 'paused' ? 'Resume' : 'Pause') + '</button>' +
+        '<button type="button" class="link-btn" data-r="ahead" aria-label="Ahead 10 seconds">10s &raquo;</button>' +
+        '<button type="button" class="link-btn" data-r="stop">Stop</button>';
+    }
+  }
+  function setupReader(box) {
+    reader.box = box;
+    drawReader();
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button[data-r]');
+      if (!b || !speechOk()) return;
+      const r = b.dataset.r;
+      if (r === 'play') {
+        reader.list = readSentences();
+        if (!reader.list.length) return;
+        reader.idx = 0;
+        speakCurrent();
+      } else if (r === 'pause') readerPause();
+      else if (r === 'back') readerSkip(-1);
+      else if (r === 'ahead') readerSkip(1);
+      else if (r === 'stop') stopReading();
+      const again = box.querySelector('button[data-r="' + (r === 'play' ? 'pause' : r === 'stop' ? 'play' : r) + '"]');
+      if (again) again.focus();   // keep keyboard focus after the buttons are redrawn
     });
   }
 
