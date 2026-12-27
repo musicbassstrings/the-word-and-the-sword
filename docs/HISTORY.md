@@ -5,6 +5,7 @@
 - 1629-1640: Charles I rules without Parliament (Ship Money; Hampden's case, 1637)
 - 1637: Prayer Book riot in Edinburgh; 1638: Scottish National Covenant; 1639-40: Bishops' Wars
 - Apr-May 1640: Short Parliament; 3 Nov 1640: Long Parliament meets
+- 18 Dec 1640: Laud impeached (custody of Black Rod); 1 Mar 1641: committed to the Tower, where he stayed until his execution, 10 Jan 1645 (Cambridge UP, *This Great Firebrand*; some older accounts say January 1641, so say "in March" or "by spring")
 - 12 May 1641: Strafford executed; Jul 1641: Star Chamber abolished
 - Nov 1641: Grand Remonstrance passed, 159 to 148; Dec 1641: Massachusetts Body of Liberties
 - 4 Jan 1642: attempt on the Five Members; Mar 1642: Militia Ordinance; Jun 1642: Commissions of Array
