@@ -94,7 +94,7 @@ Object.assign(window.PLAIN, {
 
   c1_debate1: {
     text: [
-      'Edmund asks where the Bible forbids a surplice (the white robe ministers had to wear). You ask where the Bible commands one. You quote Deuteronomy 12:32, where God tells Israel not to add anything to His commands or take anything away. Then you list the things the bishops require that Master Hale (an invented character, the town\'s preacher) taught you to look for in the Bible and not find there: the surplice, making the sign of the cross when a baby is baptized, kneeling at the rail for communion, and bishops ruling like lords with church courts that fine and silence faithful ministers. Edmund gets angry, but you stand firm.',
+      'Edmund asks where the Bible forbids a surplice (the white robe ministers had to wear). You ask where the Bible commands one. You read him Deuteronomy 12:32 from your family\'s Geneva Bible, where God tells Israel not to add anything to His commands or take anything away. Then you list the things the bishops require that Master Hale (an invented character, the town\'s preacher) taught you to look for in the Bible and not find there: the surplice, making the sign of the cross when a baby is baptized, kneeling at the rail for communion, and bishops ruling like lords with church courts that fine and silence faithful ministers. Edmund gets angry, but you stand firm.',
       'Edmund points out that Thomas Cranmer (a real person), the Archbishop who wrote most of the Prayer Book, loved the Bible and was burned for his faith in 1556, like Tyndale. You agree Cranmer was brave. But you say no book written by people should be forced on every church by law as if it were equal to the Bible. Edmund has no answer.',
       'You avoid the argument and talk about his hat instead, and you have a pleasant afternoon.',
       'As he leaves, Edmund invites you to come ride horses with him at Ashcombe Hall this winter. He jokes that you ride like a sack of wool (floppy and clumsy).',
@@ -114,7 +114,7 @@ Object.assign(window.PLAIN, {
     ],
     textAfter: [
       'Master Hale points out that Ezra\'s helpers explained the Law so people understood it. A Bible people can\'t understand is like hiding a candle under a basket (an image from Jesus\'s teaching). Everyone should be able to read and understand God\'s Word, the way John Wycliffe\'s traveling preachers, 250 years earlier, taught farm boys to read. Then Hale points to what happened next in Nehemiah: the people cried when they heard the Law, then rejoiced, and then signed a covenant (a solemn promise) to obey God. God\'s Word changes the heart first, and then changed hearts change the city.',
-      'Suddenly an "apparitor" (an officer who delivered orders from the church courts) marches into the church and reads out, in front of everyone, that Hale must appear before the archdeacon\'s court (a church court run for the bishop) because he preaches without a surplice and refuses to read the King\'s Book of Sports out loud in church. That was a real royal order allowing games and dancing on Sunday, which Puritans believed broke God\'s command to keep the Sabbath holy. Hale says they can silence him but not the Bible. He says the ceremonies are human traditions, not from God\'s Word, and that Jesus gave His church pastors, teachers and elders, not lords.',
+      'Suddenly an "apparitor" (an officer who delivered orders from the church courts) marches into the church and reads out, in front of everyone, that Hale must appear before the archdeacon\'s court (a church court run for the bishop). His offence: before his sermon he did not first read the Prayer Book service wearing a surplice and hood, as a royal order of 1629 required of every lecturer. Hale says they can silence him but not the Bible. He points out that they insist on a robe before a man may preach God\'s Word, while the King\'s Book of Sports (a real royal order) allows people to spend Sunday afternoon dancing and playing games, which Puritans believed broke God\'s command to keep the Sabbath holy. He says the ceremonies are human traditions, not from God\'s Word, and that Jesus gave His church pastors, teachers and elders, not lords.',
       'He asks you to teach a boy named Tom Barker (an invented character), a ploughman\'s son (a farm worker who plows fields), to read. Tom is twelve and can\'t read at all, and his father thinks reading is only for rich people. It would take two evenings a week all winter.',
       'But your cousin Edmund is waiting at the churchyard gate to ask you to come riding at his family\'s house, also two evenings a week all winter.',
       null
@@ -127,7 +127,7 @@ Object.assign(window.PLAIN, {
       'Master Hale, the preacher, suggests a Bible verse for Tom to practice. It was first said to Joshua, Moses\'s assistant, who became the commander of Israel\'s army. Hale says it works for a farm boy too.'
     ],
     textAfter: [
-      'Tom learns slowly at first, then suddenly gets it. By Candlemas, a church holiday on February 2, he can read the whole verse by himself. When he reads the last words, "good success," he looks as proud as if he\'d been given his own farm.',
+      'Tom learns slowly at first, then suddenly gets it. By Candlemas, a church holiday on February 2, he can read the whole verse by himself. When he reads the last words, "good success," he looks as proud as if he\'d been given his own farm. In the corner, Tom\'s father puts down the harness he is mending. He used to say reading was only for rich people ("gentlefolk"); now he mutters that it seems to be for farm boys too. He goes back to work, but he stops pretending he isn\'t listening.',
       'In February the snow melts fast and the river Ouse floods the low fields. One night Tom pounds on your door: his father went out to save their sheep and is now stuck on a small patch of high ground in the dark, with the water rising around him.'
     ]
   },
@@ -147,7 +147,7 @@ Object.assign(window.PLAIN, {
   c1_spring: {
     text: [
       'Your chest hurts from the flood all through March, but by April you are well again.',
-      'By spring, news from London has changed things for Master Hale. The church court has dropped its case against Master Hale. Parliament first met in November 1640. In December it impeached (formally accused) William Laud (a real person), the Archbishop of Canterbury, who led the bishops\' crackdown on Puritans, and in March 1641 it locked him up in the Tower of London. Now the church officials are careful not to make trouble.',
+      'By spring, news from London has changed things for Master Hale. The church court has dropped its case against Master Hale. Parliament first met in November 1640. In December about 15,000 Londoners signed the "Root and Branch" petition (a real petition), asking Parliament to get rid of bishops completely, like pulling up a plant by its roots. That same month Parliament impeached (formally accused) William Laud (a real person), the Archbishop of Canterbury, who led the bishops\' crackdown on Puritans, and in March 1641 it locked him up in the Tower of London. Now the church officials are careful not to make trouble.',
       'One evening in April 1641, Sergeant Pryor leans on your gate with two wooden staffs. Everyone is talking about the Earl of Strafford (a real person), the King\'s most powerful advisor, who is on trial for his life before Parliament in London.',
       'Pryor thinks Parliament will execute Strafford, or the King will lose control of London. Either way, England will need soldiers soon. He tosses you a staff: it has been a year since the powder keg, and he wants to see if your training has worked. Time for a practice fight.'
     ]
@@ -196,7 +196,7 @@ Object.assign(window.PLAIN, {
       'Emmanuel is a plain brick college. Its chapel points north and south instead of east like most churches, as if to say it won\'t follow old customs just because they are old. Many famous preachers studied there, including Thomas Hooker and John Cotton (real people), who now preach in New England, and John Harvard (a real person), who left his books to a new college in Massachusetts, now called Harvard University.',
       'Cambridge is buzzing with politics. Parliament has been meeting for a year at Westminster, the part of London where Parliament meets. Cambridge\'s representative is Oliver Cromwell (a real person, who will become one of the most important men in English history). He grew up in your hometown, Huntingdon.',
       'Your childhood friend Will Carter (an invented character) is still celebrating the news from July: Parliament has shut down the Star Chamber, a harsh royal court that had punished Puritan writers, even by cutting off their ears. People are still talking about the execution of the Earl of Strafford, the King\'s most powerful advisor, last May, and Will has a picture of it on his wall. Will points out that the King had promised Strafford he would not be harmed, and then signed the order to execute him anyway. If the King broke his word to his own best advisor, Will asks, why should anyone else trust it? Will now works at the university\'s printing shop near Great St Mary\'s, the university church.',
-      'Will whispers that during the day they print Latin schoolbooks for the colleges, but at night a "journeyman" (a hired skilled worker) secretly prints other things without a "licence", the government permission needed to print. He jokes that he\'s always hungry, and invites you to come help in the evenings and learn printing, for a few pennies a night.',
+      'Will whispers that during the day they print Latin schoolbooks for the university students ("gownsmen", after their black gowns), but at night a "journeyman" (a hired skilled worker) prints things in English for anyone who can read, without a "licence", the government permission needed to print. He jokes that he\'s always hungry, and invites you to come help in the evenings and learn printing, for a few pennies a night.',
       'But first, your tutor is going to test you. Poor students who fall behind get sent home. Master Hale promises to write to you every week.'
     ],
     textAfter: [
@@ -222,7 +222,7 @@ Object.assign(window.PLAIN, {
     text: [
       'You hid everything in time. For a week the shop prints only Latin schoolbooks, and Will jumps every time a cart stops outside.',
       'You got caught. You aren\'t allowed to leave your college for a week, and Will is working to make up the pay his boss took away.',
-      'Then the printer gives you something else to print: a nasty pamphlet (a short printed booklet) making fun of Archbishop William Laud, the head of the Church of England who punished Puritans, and the bishops. It is full of crude insults and a rude picture. He says to print it because it sells well.'
+      'Then the printer gives you something else to print: a nasty pamphlet (a short printed booklet) attacking Archbishop William Laud (a real person), the head of the Church of England who punished Puritans, and the bishops. It is full of slanders (lies that damage someone\'s good name), crude insults and a rude picture. He says to print it because it sells well.'
     ]
   },
 
@@ -313,7 +313,7 @@ Object.assign(window.PLAIN, {
       'Master Hale, the preacher, has brought men from Huntingdon. Before they head out, he reads them a Bible verse.'
     ],
     textAfter: [
-      'Hale tells them: you aren\'t soldiers yet, but you might be soon, so start doing it right. No stealing ("plunder"). No cruelty. No lying.',
+      'Hale tells them: you aren\'t soldiers yet, but you might be soon, so start doing it right. No stealing ("plunder"). No cruelty. No lying. And if war comes, it must be a "just war": lawful leaders must call it, for a good reason, aiming at a godly peace rather than stealing or getting even, and only after every peaceful request has failed. Then you fight, and you obey orders.',
       'There are two jobs tonight. Some men will guard the road where the silver might pass. Others are needed in town to watch the back gates of the colleges, in case someone sneaks silver out at night, a little at a time.',
       'Gideon Thorne, the jealous boy from the powder keg, has come with Master Hale\'s group. Before you can speak, he asks to command the road watch, and loudly says the "hero of the powder keg" can have it if he wants. Everyone waits for your answer.'
     ]
@@ -374,7 +374,7 @@ Object.assign(window.PLAIN, {
 
   c1_horse: {
     text: [
-      'Captain Oliver Cromwell interviews every recruit himself. He asks just two questions: can you ride, and do you read your Bible? He listens carefully to your answers. (These words are invented for the game, but Cromwell really did want religious, committed men in his troop.)',
+      'Captain Oliver Cromwell interviews every recruit himself. He asks just two questions: can you ride, and do you read your Bible? He listens carefully to your answers. He doesn\'t ask who your father was or whether your family owns land. (These words are invented for the game, but Cromwell really did want religious, committed men in his troop.)',
       'He nods and says both matter: neither one is enough without the other.',
       'You get your gear: a "buff coat" of thick leather, metal armor for your chest and back, a "lobster-tail" helmet (with overlapping metal plates protecting the neck, like a lobster\'s tail), a sword, and two pistols. Your friend Will looks like a kid wearing his dad\'s clothes, and you probably do too.',
       'Because you already know how to ride in formation, the corporal (a junior officer) asks you to help train the clumsier recruits. Your cousin Edmund, who taught you, would laugh.',

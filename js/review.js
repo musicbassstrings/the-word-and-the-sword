@@ -132,13 +132,26 @@
     { id: 'r1_wethersfield', chapter: 1, journal: 'wethersfield',
       q: 'How were the two girls carried off from Wethersfield in 1637 brought home?',
       answer: 'Dutch traders ransomed them', wrongs: ['They escaped by canoe', 'The Narragansetts traded them back', 'Soldiers from Boston rescued them'],
-      explain: 'Dutch traders ransomed William Swaine\'s two daughters and returned them to their families.' }
+      explain: 'Dutch traders ransomed William Swaine\'s two daughters and returned them to their families.' },
+    // "Why" questions added December 2026 (Mangalwadi and providential-historian reviews).
+    { id: 'r1_verses', chapter: 1, journal: 'englishBible',
+      q: 'Why did the Geneva Bible\'s numbered verses help ordinary readers?',
+      answer: 'A plain reader could find a passage and check it for himself', wrongs: ['They made the Bible shorter to print', 'They showed which verses the bishops approved', 'They marked the verses to be sung in church'],
+      explain: 'The Geneva Bible (1560) was the first complete English Bible divided into numbered verses. With chapter and verse, a ploughman could find the place the preacher named and read it for himself.' },
+    { id: 'r1_reading', chapter: 1, journal: 'readingLaw1642',
+      q: 'Why did Puritans teach ordinary people to read?',
+      answer: 'So every household could read and obey Scripture for itself', wrongs: ['So they could work as clerks for the bishops', 'So they could read the King\'s proclamations', 'So they could learn Latin and Greek'],
+      explain: 'Puritans wanted every household to know God\'s Word for itself. In 1642 Massachusetts ordered that children be able to read and understand the principles of religion and the laws.' },
+    { id: 'r1_genevanotes', chapter: 1, journal: 'genevaNotes',
+      q: 'Why did King James I dislike the Geneva Bible\'s notes?',
+      answer: 'Some approved of disobeying rulers who commanded what God forbade', wrongs: ['They were printed in Latin', 'They gave the bishops too much power', 'They left out the Psalms'],
+      explain: 'A few notes approved of disobeying rulers who commanded what God forbade. The King James Version of 1611 was printed without notes.' }
   ];
 
   const recall = {
     // Early questions (added December 2026) so memory work starts in the first half of the chapter.
     c1_heritage: { who: 'Mother', needs: { verses: ['ps119_105'] }, verse: 'ps119_105',
-      intro: 'Mother wipes her hands on her apron. "Before anything else, the verse. Say it back to me."',
+      intro: 'Mother brushes the hearth-dust from her hands. "Once more, without looking," she says. "Then it is yours."',
       right: '"Good. Hide it in your heart, and no one can take it from you."',
       wrong: '"Again, slowly," she says, and says it with you.' },
     c1_hale: { who: 'Master Hale', needs: { verses: ['mark7_8'] }, verse: 'mark7_8',
@@ -178,18 +191,25 @@
   };
 
   const think = {
-    // Reviewed by the providential-historian agent (December 2026): each prompt leads from the heart
-    // set free by Christ (internal liberty) to its fruit in family, church and nation (external liberty).
-    c1_hale: 'When Ezra read the Law so the people understood it, they wept, then rejoiced, then made a covenant to obey it (Nehemiah 8-9). Why must the Word reach a person\'s heart before it can change a family, a church or a town?',
-    c1_flood: 'Master Hale says God mends a parish "one heart at a time, and then one house at a time." Tom learned to read God\'s Word, and then his father began to pray with his family. Why does God\'s Word change a household from the inside, in a way no law could?',
-    c1_newheart: 'Jesus said, "If that Son therefore shall make you free, ye shall be free indeed" (John 8:36, Geneva Bible). Bilney fasted and prayed for years and found no peace until he trusted Christ. Why must a person be set free from sin on the inside before he can be trusted with freedom in his church or his country?',
-    c1_pamphlet: 'The pamphlet attacks men who really did treat Puritans cruelly. A man whose heart Christ has changed answers with the truth, not with jeers. Why would a cause won with lies fail to make a nation truly free?',
-    c1_debate1: 'Jesus said worship is "in vain" when men teach their own rules as God\'s commandments, and Paul wrote, "Stand fast therefore in the liberty wherewith Christ hath made us free" (Galatians 5:1, King James Version). Why did the Puritans believe that a conscience Christ has set free must not be bound by ceremonies the Bible does not command?',
-    c1_debate2: 'Peter could defy the council because Christ had already made him free inside. Edmund says the bishops and the Prayer Book hold England together. When should a Christian obey rulers, and when must he obey God rather than men? If God\'s Word sets out how He is to be worshipped, may a king or bishop add to it?',
-    c1_study: 'Master Hale says a just war needs a lawful authority, a just cause and a right purpose, and must be fought only out of necessity. Why can only a man who first governs himself under Christ fight such a war with discipline and a clear conscience?',
-    c1_hartleys: 'The Connecticut towns joined together "to maintain and preserve the liberty and purity of the Gospel of our Lord Jesus," and each family joined freely. Why does government by consent work only among people whose hearts are governed by Christ? And why must even a good cause trust in the Lord, not in its leaders?',
-    c1_plate: 'Master Hale told the men: no plunder, no cruelty, no lies. Why should a godly army keep stricter discipline than its enemy, even when the enemy is brave and on the wrong side? And what does it show about whose rule is in a soldier\'s heart?',
-    c1_courier: 'Micah 6:8 asks you "to do justly, and to love mercy." When you caught the frightened servant, how could a heart changed by Christ show both justice and mercy at once?'
+    // Rewritten December 2026 after the Mangalwadi and providential-historian reviews. Each prompt
+    // starts from the scene and asks an open question a family can discuss. A prompt shows BEFORE
+    // the scene's choices, so it must never hint at which choice is right. Across the set, the
+    // Chain of Liberty runs from the heart set free by Christ to the household, the town and the nation.
+    c1_morning: 'Mother says God\'s Word is a lantern, not the sun: it shows the next step, not the whole road. Why might God show us only the next step? What do you think she means when she says a man who walks by its light "needs fewer masters"?',
+    c1_heritage: '"Every word you read in English," Mother says, "someone paid for." Why were people willing to die so that ploughboys could read the Bible? What would your life be like if you could not read it in your own language?',
+    c1_hale: 'Ezra\'s helpers did not just read God\'s Law aloud; they "gave the sense," so that the people understood it (Nehemiah 8:8, Geneva Bible). Why does it matter that ordinary people, and not only ministers, can read and understand the Bible for themselves? What might change in a town when they can?',
+    c1_flood: 'Tom learned to read, and soon his father was praying with his family for the first time in his life. How can one person learning God\'s Word change a whole household? Who could you share it with?',
+    c1_ice: 'Sir Robert reads his Bible every morning, and says the King is the keystone of the arch: pull him out and everything falls, on the poor first. What is strong in his argument? If a king stands under God\'s law like everyone else, what should happen when the keystone itself starts to crack?',
+    c1_newheart: 'For years Bilney tried to make himself good enough for God. He found peace only when he read that "Christ Jesus came into the world to save sinners" (1 Timothy 1:15, Geneva Bible). What is the difference between trying to earn God\'s love and trusting Christ? What does a person who is "free indeed" (John 8:36, Geneva Bible) no longer need to be afraid of?',
+    c1_pamphlet: 'The bishops\' courts really had treated Puritans cruelly, and the journeyman says a jeering pamphlet sells. Why do you think slander and mockery sell so well? What do they do to the people who read them, and to the cause they are meant to help?',
+    c1_debate1: 'Edmund asked, "Where does the Bible forbid a surplice?" A Puritan would turn the question round: "Where does it command one?" What is the difference between those two questions? When it comes to how God is to be worshipped, which do you think matters more, and why? In Mark 7, what rule had people added to God\'s commands?',
+    c1_debate2: 'Edmund points to Romans 13: obey the powers God has set up. Peter said, "We ought rather to obey God than men" (Acts 5:29, Geneva Bible). Both are in the Bible. When should a Christian obey rulers, and when must he say no? Should one man decide that alone, or lawful leaders such as Parliament?',
+    c1_study: 'Peter refused the council\'s order and suffered for it, but he did not raise a troop. What is the difference between refusing a wrong command and taking up arms? Why do you think Master Hale wanted Christians to try petition and protest, and to be willing to suffer, before anyone thought of fighting?',
+    c1_hartleys: 'The Connecticut towns wrote down their own laws and chose their own leaders. Josiah\'s father says, "men who are not ruled by Christ will not long rule themselves." What do you think he means? What would happen to a town where everyone voted but nobody kept his promises?',
+    c1_standard: 'Master Hale says a war is just only if lawful leaders call it, for a just cause, aiming at a godly peace and not plunder or revenge, and only when every petition has failed. Pick one of those conditions. What could go wrong in a war that did not have it?',
+    c1_plate: 'The scholar is brave, and he truly believes the silver belongs to his King. Master Hale said: no plunder, no cruelty, no lies. Is it harder to keep rules like those when you are winning, or when you are losing? Why?',
+    c1_courier: 'The servant was frightened, and he was only carrying what his master gave him. Micah says "to do justly, and to love mercy" (Micah 6:8, Geneva Bible). If you catch someone like that, what would justice look like? What would mercy look like? Can you do both at once?',
+    c1_home: 'Mother says Psalm 46 promises "hope and strength," but "not safety." Why do you think God does not promise that faithful people will always be kept safe? What does He promise instead?'
   };
 
   const chapters = {

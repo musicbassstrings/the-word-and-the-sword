@@ -83,7 +83,7 @@ window.STORY_CHAPTERS.push({
       ],
       journal: [
         { key: 'englishBible', type: 'history', title: 'The English Bible',
-          text: 'John Wycliffe and his followers produced English Bibles in manuscript in the late 1300s, and his followers, the Lollards, taught ordinary people to read them. William Tyndale translated the New Testament from Greek; printing began at Cologne in 1525, and the first complete edition came from Worms in 1526. He was executed near Brussels in 1536. The Geneva Bible of 1560 was made by English Protestant exiles in Geneva. It was the first complete English Bible divided into numbered verses, and its study notes made it the household Bible of many Puritan families.' },
+          text: 'John Wycliffe and his followers produced English Bibles in manuscript in the late 1300s, and his followers, the Lollards, taught ordinary people to read them. William Tyndale translated the New Testament from Greek; printing began at Cologne in 1525, and the first complete edition came from Worms in 1526. He was executed near Brussels in 1536. The Geneva Bible of 1560 was made by English Protestant exiles in Geneva. It was the first complete English Bible divided into numbered verses, so that a plain reader could find his place, and its study notes made it the household Bible of many Puritan families.' },
         { key: 'chainOfLiberty', type: 'history', title: 'The Chain of Liberty (interpretation)',
           text: 'Christian historians in the providential tradition see a chain of events by which God spread liberty, first in the heart and then in church and state, as the Bible reached ordinary people: Wycliffe, Tyndale, the Geneva exiles, the Puritans, and onward. Stephen McDowell of the Providence Foundation calls this the Chain of Liberty, and argues that the spread of the Bible among the people led to the rise of civil liberty. This is an interpretation of history, not a recorded fact.' }
       ],
@@ -231,7 +231,7 @@ window.STORY_CHAPTERS.push({
       when: 'Huntingdon, summer 1640',
       characters: ['edmund'],
       text: [
-        { if: { flags: ['debateWord'] }, text: '"And where does your Bible forbid a surplice?" Edmund demands, meaning the white linen gown the law makes every minister wear. "Where does it command one?" you answer. "God said it plainly in Deuteronomy: *thou shalt put nothing thereto, nor take ought therefrom*. The bishops have put a great deal." You name the things Master Hale, the town\'s lecturer, has taught you to look for in Scripture and not found there: the white surplice, the sign of the cross at baptism, kneeling at the rail, and lord bishops with courts to fine and silence godly ministers. Edmund argues every point and loses his temper at the last. You do not give an inch. Nothing is settled, but you have said what is true, and you would say it again.' },
+        { if: { flags: ['debateWord'] }, text: '"And where does your Bible forbid a surplice?" Edmund demands, meaning the white linen gown the law makes every minister wear. "Where does it command one?" you answer. "God said it plainly in Deuteronomy," and you find the place in Mother\'s Geneva: *thou shalt put nothing thereto, nor take ought therefrom* (Deuteronomy 12:32, Geneva Bible). "The bishops have put a great deal." You name the things Master Hale, the town\'s lecturer, has taught you to look for in Scripture and not found there: the white surplice, the sign of the cross at baptism, kneeling at the rail, and lord bishops with courts to fine and silence godly ministers. Edmund argues every point and loses his temper at the last. You do not give an inch. Nothing is settled, but you have said what is true, and you would say it again.' },
         { if: { flags: ['debateVerse'] }, text: 'Edmund laughs, though not unkindly. "And who wrote the Prayer Book, cousin, if not men who loved that lantern? Cranmer burned for it, the same as your Tyndale." "Cranmer burned for the Gospel, and I honour him for it," you say. "But no book of men\'s making should be forced on every church in England by law, as if it stood beside the Bible." For once Edmund has no answer ready, and he does not try to laugh one up.' },
         { if: { flags: ['debateDodge'] }, text: 'You laugh, and ask about his new hat instead, and the afternoon passes pleasantly enough.' },
         'When he goes, he leans down from the saddle. "Come and ride with me at Ashcombe this winter. Father has a horse that needs a rider, and you sit a horse like a sack of wool."',
@@ -260,7 +260,7 @@ window.STORY_CHAPTERS.push({
       verse: 'neh8_8',
       textAfter: [
         '"Mark it," says Master Hale. "They did not only read. They gave the sense. A Bible read in words the people cannot follow is a candle under a bushel. The Word must be read, and understood, by every soul in this parish. Wycliffe\'s poor preachers taught ploughboys their letters so they could read the Law for themselves. I ask no less of you. And mark what followed in Nehemiah: the people wept, then they rejoiced, and then they set their names to a covenant. The heart first, then the city."',
-        'He has hardly finished when the church door bangs open. A man in a black gown strides up the aisle with a paper in his fist: the apparitor, the officer who serves the summonses of the bishop\'s courts. In a flat voice he reads it out before the whole congregation. Master Hale is cited to appear before the archdeacon\'s court for preaching without a surplice, and for refusing to read from the pulpit the King\'s Book of Sports, which permits games and dancing on the Lord\'s Day. Master Hale hears him to the end without a word. When the door has closed behind him, he says quietly, "They may silence me. They cannot silence this." He lays his hand on the Bible. "Every ceremony they press upon us is a tradition of men, with no ground in the Word of God. Christ gave His church pastors, teachers and elders. He never gave it lords."',
+        'He has hardly finished when the church door bangs open. A man in a black gown strides up the aisle with a paper in his fist: the apparitor, the officer who serves the summonses of the bishop\'s courts. In a flat voice he reads it out before the whole congregation. Master Hale is cited to appear before the archdeacon\'s court for lecturing without first reading the Prayer Book service in a surplice and hood, as the King\'s Instructions require of every lecturer. Master Hale hears him to the end without a word. When the door has closed behind him, he says quietly, "They may silence me. They cannot silence this." He lays his hand on the Bible. "They will have a surplice on a man before he may open God\'s Word to you, and the King\'s Book of Sports gives this parish leave to be dancing on the green at this very hour, on the Lord\'s Day. Every ceremony they press upon us is a tradition of men, with no ground in the Word of God. Christ gave His church pastors, teachers and elders. He never gave it lords."',
         'Afterwards he finds you at the door. "There is a boy, Tom Barker, the ploughman\'s son. Twelve years old and cannot read a word, and his father thinks letters are for gentlefolk. Will you teach him? Two evenings a week, this winter."',
         'Over his shoulder you see Edmund waiting at the churchyard gate. He has come to settle the riding he spoke of in the summer: he wants you riding with him at Ashcombe two evenings a week, this winter.',
         'You cannot easily do both.'
@@ -269,7 +269,7 @@ window.STORY_CHAPTERS.push({
       journal: [
         { key: 'g_lecturer', type: 'glossary', title: 'Lecturer', text: 'A preacher paid by a town or parish to give extra sermons, often on weekday or Sunday afternoons.' },
         { key: 'lecturers', type: 'history', title: 'Lecturers',
-          text: 'Many Puritan-minded towns and parishes paid "lecturers" to preach extra sermons, often on weekday or Sunday afternoons, alongside the regular services of the parish. Archbishop Laud worked to restrict them, and the church courts disciplined ministers who would not wear the surplice or follow the Prayer Book exactly.' },
+          text: 'Many Puritan-minded towns and parishes paid "lecturers" to preach extra sermons, often on weekday or Sunday afternoons, alongside the regular services of the parish. Archbishop Laud worked to restrict them, and the church courts disciplined ministers who would not wear the surplice or follow the Prayer Book exactly. In 1629 the King\'s Instructions ordered every lecturer to read the Prayer Book service in surplice and hood before his lecture.' },
         { key: 'bookOfSports', type: 'history', title: 'The Book of Sports',
           text: 'King James I issued a Declaration of Sports in 1618, allowing dancing, archery and other games on Sundays after church. Charles I reissued it in 1633 and ordered it read in parish churches. Puritans held it an open breach of the Fourth Commandment, and some ministers who refused to read it were suspended.' },
         { key: 'bradford', type: 'history', title: 'William Bradford on the bishops and ceremonies',
@@ -298,7 +298,7 @@ window.STORY_CHAPTERS.push({
       ],
       verse: 'josh1_8',
       textAfter: [
-        'Tom is slow, and then all at once he is quick. By Candlemas he can read the verse alone, his finger under each word just as Mother\'s once was under yours. When he reaches the last words, *good success*, he looks up as if someone has handed him a field of his own.',
+        'Tom is slow, and then all at once he is quick. By Candlemas he can read the verse alone, his finger under each word just as Mother\'s once was under yours. When he reaches the last words, *good success*, he looks up as if someone has handed him a field of his own. In the corner, his father sets down the harness. "Letters for gentlefolk," he mutters, "and ploughboys too, it seems." He takes up his work again, but he no longer pretends not to listen.',
         'Then, in February, the thaw comes all at once. One night Tom hammers on your door, soaked to the knees. The Ouse has burst over the low meadows, and his father went out after the ewes and is cut off on a hummock of ground in the dark, with the water still rising round him.'
       ],
       effects: {
@@ -355,9 +355,13 @@ window.STORY_CHAPTERS.push({
       characters: ['pryor'],
       text: [
         { if: { flags: ['floodSwept'] }, text: 'Your chest is sore from the flood all through March, but by April you are yourself again.' },
-        'By spring, the news from London has changed things for Master Hale. His case before the archdeacon\'s court has quietly been dropped. Parliament met in November, impeached Archbishop Laud before Christmas, and in March sent him to the Tower. The church\'s officers walk softly now.',
+        'By spring, the news from London has changed things for Master Hale. His case before the archdeacon\'s court has quietly been dropped. Parliament met in November. In December fifteen thousand Londoners petitioned it to pull up the bishops\' government root and branch, and before Christmas it impeached Archbishop Laud. In March it sent him to the Tower. The church\'s officers walk softly now.',
         'One evening in April, Sergeant Pryor leans on your gate with two ash staves over his shoulder. The news from London is all of the Earl of Strafford, the King\'s great minister, on trial for his life before Parliament, and Pryor has been reading it in the alehouse.',
         '"They will have his head, or the King will lose London," he says. "Either way, England will want soldiers before long." He tosses you a staff. "A year since the powder keg. Let us see what your hands have learned. One bout."'
+      ],
+      journal: [
+        { key: 'rootAndBranch', type: 'history', title: 'Root and Branch',
+          text: 'In December 1640 a petition signed by about 15,000 Londoners asked Parliament to abolish government by bishops "root and branch". In 1641 the Commons debated a Root and Branch Bill to do it, and Oliver Cromwell was among its supporters. Parliament finally abolished archbishops and bishops in 1646.' }
       ],
       action: 'bout_pryor',
       choices: [
@@ -458,7 +462,7 @@ window.STORY_CHAPTERS.push({
         'Emmanuel is a plain brick college with a chapel that faces the wrong way, north and south, as if to say it will not bow to old customs. Its men have gone out to preach all over England, and over the sea: Thomas Hooker and John Cotton, who now preach in New England, were fellows here, and John Harvard, who left his books to the new college at Cambridge in Massachusetts, was a scholar here not ten years ago.',
         'Cambridge is in a ferment. Parliament has been sitting at Westminster for a year, and the town\'s member is Oliver Cromwell, a Huntingdon man; Mother remembers him as a boy at the grammar school.',
         'Will Carter, who grew up two doors from you in Huntingdon, finds you on your second day, waving a pamphlet. "No Star Chamber since July!" he crows across the market. "No more ears cropped for printing the truth!" The fall of Strafford is still the talk of the town, and Will has a woodcut of the scaffold pinned over his bed. "The King promised him on his word as a king that he should not suffer," Will says, "and then signed his death warrant. If that is what the King\'s word is worth to his best servant, what is it worth to the rest of us?" He has ink to the elbows and the same grin he had at seven. He is apprenticed now to the University Printer, near Great St Mary\'s.',
-        '"By day we print Latin grammars for the colleges," he says, dropping his voice. "By night the journeyman runs off other work, and asks no licence for it. A whole country wants to read, and I\'m always hungry. Come and help me in the evenings. I\'ll teach you the trade, and the journeyman pays a few pence a night."',
+        '"By day we print Latin grammars for the gownsmen," he says, dropping his voice. "By night the journeyman prints English, for anyone who can spell out a line, and asks no licence for it. A whole country wants to read, and I\'m always hungry. Come and help me in the evenings. I\'ll teach you the trade, and the journeyman pays a few pence a night."',
         'But first your tutor means to examine you, and he has warned you that sizars who fall behind do not stay long. Master Hale has promised to write to you every week.'
       ],
       // Shown once the examination is over: the story remembers how it went.
@@ -510,7 +514,7 @@ window.STORY_CHAPTERS.push({
         { key: 'g_newsbook', type: 'glossary', title: 'Newsbook', text: 'A cheap printed sheet of news, sold for a penny. Weekly newsbooks reporting Parliament\'s doings began in late 1641.' },
         { key: 'g_remonstrance', type: 'glossary', title: 'Remonstrance', text: 'A formal protest or list of complaints. The Grand Remonstrance of November 1641 listed Parliament\'s grievances against the King\'s government.' },
         { key: 'fiveMembers', type: 'history', title: 'The Five Members',
-          text: 'In November 1641 the Commons passed the Grand Remonstrance, a long statement of grievances against the King\'s government, by 159 votes to 148. On 4 January 1642, Charles I entered the House of Commons with armed men to arrest five members he accused of treason. They had been warned and had escaped. Within a week the King left London. Weekly printed newsbooks reporting Parliament\'s doings had begun in late 1641.' }
+          text: 'In November 1641 the Commons passed the Grand Remonstrance, a long statement of grievances against the King\'s government, by 159 votes to 148. On 4 January 1642, Charles I entered the House of Commons with armed men to arrest five members he accused of treason. His charges said they had tried to overthrow the laws of the kingdom and had encouraged the Scots to invade. The Commons declared that his coming into their House with armed men to take its members was a high breach of the privilege of Parliament. The five had been warned and had escaped. Within a week the King left London. Weekly printed newsbooks reporting Parliament\'s doings had begun in late 1641.' }
       ],
       action: 'raid_proctor',
       choices: [
@@ -525,7 +529,7 @@ window.STORY_CHAPTERS.push({
       text: [
         { if: { flags: ['raidHidden'] }, text: 'For a week the press prints nothing but Latin grammars, and Will jumps every time a cart stops in the lane.' },
         { if: { flags: ['raidCaught'] }, text: 'You spend the next week inside the college walls, and Will spends it working off his docked wages.' },
-        'Then the journeyman hands you another job: a pamphlet against Archbishop Laud and the bishops, full of jeering filth, with a woodcut worse than the words. "Set it," he says. "It sells."'
+        'Then the journeyman hands you another job: a pamphlet against Archbishop Laud and the bishops, full of slanders and jeering filth, with a woodcut worse than the words. "Set it," he says. "It sells."'
       ],
       choices: [
         { text: 'Refuse. Argue against the bishops with the truth, not with filth.',
@@ -569,12 +573,12 @@ window.STORY_CHAPTERS.push({
         { key: 'g_newsbook', type: 'glossary', title: 'Newsbook', text: 'A cheap printed sheet of news, sold for a penny. Weekly newsbooks reporting Parliament\'s doings began in late 1641.' },
         { key: 'g_remonstrance', type: 'glossary', title: 'Remonstrance', text: 'A formal protest or list of complaints. The Grand Remonstrance of November 1641 listed Parliament\'s grievances against the King\'s government.' },
         { key: 'fiveMembers', type: 'history', title: 'The Five Members',
-          text: 'In November 1641 the Commons passed the Grand Remonstrance, a long statement of grievances against the King\'s government, by 159 votes to 148. On 4 January 1642, Charles I entered the House of Commons with armed men to arrest five members he accused of treason. They had been warned and had escaped. Within a week the King left London. Weekly printed newsbooks reporting Parliament\'s doings had begun in late 1641.' }
+          text: 'In November 1641 the Commons passed the Grand Remonstrance, a long statement of grievances against the King\'s government, by 159 votes to 148. On 4 January 1642, Charles I entered the House of Commons with armed men to arrest five members he accused of treason. His charges said they had tried to overthrow the laws of the kingdom and had encouraged the Scots to invade. The Commons declared that his coming into their House with armed men to take its members was a high breach of the privilege of Parliament. The five had been warned and had escaped. Within a week the King left London. Weekly printed newsbooks reporting Parliament\'s doings had begun in late 1641.' }
       ],
       // An honesty test against the clock: hesitating is the one answer that earns nothing.
       timed: { seconds: 8, onTimeout: 2, prompt: 'Answer him!' },
       choices: [
-        { text: 'Answer him honestly, and with respect: the King broke the law of Parliament, and you cannot put your name to the address.',
+        { text: 'Answer him honestly, and with respect: the King broke the privilege of Parliament when he came with armed men to seize its members, and you cannot put your name to the address.',
           to: 'c1_whitehorse',
           effects: { flags: ['honestTutor'], stats: { faith: 1, courage: 1 },
             journal: [{ type: 'event', title: 'Mr Ainsworth\'s address', text: 'Your Royalist tutor asked you to your face whether the King had done wrong. You told him the truth, respectfully, and would not sign his loyal address.' }] } },
@@ -666,7 +670,9 @@ window.STORY_CHAPTERS.push({
           effects: { flags: ['honestDebate'], stats: { faith: 1, courage: 1 } } },
         { text: 'Argue that Parliament is a lawful power too, a lesser magistrate under God and the laws of England, and may resist the King\'s evil counsellors when petitions fail.',
           to: 'c1_debate2_end',
-          effects: { flags: ['lawfulDebate'], stats: { leadership: 1 } } },
+          effects: { flags: ['lawfulDebate'], stats: { leadership: 1 },
+            journal: [{ key: 'lesserMagistrates', type: 'history', title: 'Lesser magistrates',
+              text: 'Reformation writers taught that when a ruler breaks God\'s law, lower lawful authorities (nobles, towns, parliaments) may, and sometimes must, resist him, while private persons should refuse wicked commands and suffer rather than take up arms. The French Huguenot book *Vindiciae contra Tyrannos* ("A Defence of Liberty against Tyrants", 1579) set out this case. Parliament\'s supporters used it in the 1640s; Royalists answered that Parliament had no authority over its King.' }] } },
         { text: 'Answer his Babel: Christ gave His church pastors, teachers and elders, not lords. Pull the bishops up root and branch, and the church will be ruled by the Word at last.',
           to: 'c1_debate2_end',
           effects: { flags: ['rootBranch'], stats: { faith: 1, leadership: 1 },
@@ -716,6 +722,8 @@ window.STORY_CHAPTERS.push({
       ],
       effects: { learn: ['ps118_8'] },
       journal: [
+        { key: 'readingLaw1642', type: 'history', title: 'Massachusetts orders children taught (1642)',
+          text: 'On 14 June 1642 the Massachusetts General Court charged the chosen men of every town to see that children were taught, and gave them power to ask parents and masters about their children\'s "ability to read & understand the principles of religion & the capitall lawes of this country" (original spelling), and to fine those who neglected it. In 1647 a further law ordered every town of fifty households to keep a schoolmaster, so that children could read the Scriptures. Josiah and his father had sailed before the first law was passed. Providential historians count such laws among the fruits of the Bible in ordinary hands (interpretation).' },
         { key: 'tyndaleToParliament', type: 'history', title: 'From Tyndale to the Long Parliament',
           text: 'William Tyndale was strangled and burned near Brussels in 1536. Henry VIII broke with Rome but kept Catholic doctrine and the Mass (the Six Articles, 1539). His Injunctions of 1538 ordered every parish church to set up an English Bible where people could read it; the Great Bible was published in 1539, and a royal proclamation of 1541 repeated the order. Under Mary I (1553-1558) about three hundred Protestants were burned. Elizabeth I\'s settlement of 1559 restored a Protestant church but kept bishops, vestments and many ceremonies, and Puritan preachers who pressed for more reform were suspended. In 1604 James I refused most Puritan requests at Hampton Court but granted a new translation of the Bible. Under Charles I and Archbishop Laud, ministers who would not conform were silenced; William Prynne lost his ears in 1634, and Prynne, Burton and Bastwick were cropped in 1637; the Scots swore the National Covenant in 1638 against the new prayer book; and the cost of war with Scotland forced the King to call Parliament in 1640.' },
         { key: 'newEnglanders', type: 'history', title: 'New Englanders come home',
@@ -755,7 +763,7 @@ window.STORY_CHAPTERS.push({
       ],
       verse: 'luke3_14',
       textAfter: [
-        '"You are not soldiers yet," he says, "but you may soon be, and you must begin as you mean to go on. No plunder. No cruelty. No lies."',
+        '"You are not soldiers yet," he says, "but you may soon be, and you must begin as you mean to go on. No plunder. No cruelty. No lies. And mark this: if it comes to war, it must be called by lawful authority, for a just cause, to win a godly peace and not plunder or revenge, and only when every petition has failed. Then you fight, and you fight under discipline."',
         'There are two jobs tonight. Some men must watch the road where the plate may pass. Others are needed in the town, to watch the back gates of the colleges, where silver may be slipped out by night a little at a time.',
         'Gideon Thorne has come over from Huntingdon with Master Hale\'s party, and before you can open your mouth he has asked for the road, and for the command of it. "Unless the hero of the powder keg wants it," he says loudly, so that everyone can hear.'
       ],
@@ -763,6 +771,8 @@ window.STORY_CHAPTERS.push({
       timed: { seconds: 8, onTimeout: 1, prompt: 'Everyone is waiting for your answer.' },
       effects: { learn: ['luke3_14'] },
       journal: [
+        { key: 'justWar', type: 'history', title: 'Just war',
+            text: 'Christian teachers from Augustine onward set out the conditions for a just war: it must be declared by a lawful authority, for a just cause, and with a right intention, and (as Augustine wrote) only out of necessity; and it must be fought without needless cruelty. From 1642 Puritan preachers used this teaching to argue that Parliament, as a lawful authority, might take up arms to defend true religion and the laws and liberties of England, and that its soldiers must keep strict discipline.' },
         { key: 'g_array', type: 'glossary', title: 'Militia Ordinance and Commissions of Array', text: 'Two rival orders of 1642 for the same county soldiers (the trained bands). Parliament\'s Militia Ordinance claimed command of them without the King\'s consent; the King\'s Commissions of Array called them to serve him. Each side said the other had no right.' },
         { key: 'g_plate', type: 'glossary', title: 'Plate', text: 'Valuable dishes, cups and candlesticks of silver or gold. Colleges and families could melt their plate down into coin, which is why both sides wanted it.' },
         { key: 'cambridge1642', type: 'history', title: 'Cambridge, August 1642',
@@ -869,7 +879,7 @@ window.STORY_CHAPTERS.push({
       effectsIf: [
         { if: { flags: ['skippedHeritage'] },
           effects: { journal: [{ key: 'englishBible', type: 'history', title: 'The English Bible',
-            text: 'John Wycliffe and his followers produced English Bibles in manuscript in the late 1300s, and his followers, the Lollards, taught ordinary people to read them. William Tyndale translated the New Testament from Greek; printing began at Cologne in 1525, and the first complete edition came from Worms in 1526. He was executed near Brussels in 1536. The Geneva Bible of 1560 was made by English Protestant exiles in Geneva. It was the first complete English Bible divided into numbered verses, and its study notes made it the household Bible of many Puritan families.' }] } }
+            text: 'John Wycliffe and his followers produced English Bibles in manuscript in the late 1300s, and his followers, the Lollards, taught ordinary people to read them. William Tyndale translated the New Testament from Greek; printing began at Cologne in 1525, and the first complete edition came from Worms in 1526. He was executed near Brussels in 1536. The Geneva Bible of 1560 was made by English Protestant exiles in Geneva. It was the first complete English Bible divided into numbered verses, so that a plain reader could find his place, and its study notes made it the household Bible of many Puritan families.' }] } }
       ],
       choices: [
         { text: 'Decide how you will serve.', to: 'c1_choose' }
@@ -901,7 +911,7 @@ window.STORY_CHAPTERS.push({
       when: 'Huntingdonshire, September 1642',
       characters: ['cromwell', 'will', 'thorne'],
       text: [
-        'Captain Cromwell sees each new man himself. He asks you two questions: can you ride, and do you read your Bible? He listens to your answers more carefully than the questions seem to need.',
+        'Captain Cromwell sees each new man himself. He asks you two questions: can you ride, and do you read your Bible? He listens to your answers more carefully than the questions seem to need. He does not ask who your father was, or what land your family holds.',
         'Then he nods. "Good. Neither one is enough without the other."',
         'They give you a buff coat of thick oiled leather, a back-and-breast plate, a lobster-tailed helmet, a sword and a pair of pistols. Will is given the same, and looks like a boy dressed in his father\'s clothes. You suspect you look no better.',
         { if: { flags: ['rider'] }, text: 'Because you can already ride in a line, the corporal sets you to help drill the clumsier recruits. Edmund would laugh to see it.' },
@@ -921,7 +931,7 @@ window.STORY_CHAPTERS.push({
         { key: 'cromwellTroop', type: 'history', title: 'Cromwell\'s troop of horse',
           text: 'In 1642 Oliver Cromwell raised a troop of horse in his home region, which served in the Earl of Essex\'s army. A trooper usually wore a buff coat and often a back-and-breast plate and a "lobster-tail" helmet, and carried a sword and pistols.' },
         { key: 'inv_cromwell2', type: 'invented', title: 'Oliver Cromwell enlisting recruits',
-          text: 'Cromwell\'s two questions and his remark ("Neither one is enough without the other") are invented for this game.' }
+          text: 'Cromwell\'s two questions, his remark ("Neither one is enough without the other"), and this whole enlistment scene are invented for this game.' }
       ],
       choices: [
         { text: 'Before the troop rides out, there is one more farewell.', to: 'c1_farewell' }
