@@ -489,6 +489,38 @@
       info.push('Lesson figures: ' + nFig + ' shown in lesson steps.');
     }
 
+    /* ---------- The Lamp, the witnesses and fair scoring (js/lamps.js) ---------- */
+    const LP = opts.lamps;
+    if (!LP) errors.push('js/lamps.js did not load (a syntax error?), so its checks could not run.');
+    else {
+      LP.lamps.forEach(l => l.deeds.forEach(d => {
+        if (!setFlags[d.flag]) errors.push('Lamp "' + l.name + '" uses flag "' + d.flag + '", which is never set.');
+        if (d.seen && !scenes[d.seen]) errors.push('Lamp "' + l.name + '" waits for unknown scene "' + d.seen + '".');
+        if (/pray|newHeart/i.test(d.flag)) errors.push('Lamp "' + l.name + '" is lit by "' + d.flag + '": prayer and conversion are never scored.');
+      }));
+      LP.witnesses.forEach(w => {
+        if (!jkeys[w.journal]) errors.push('Witness "' + w.name + '" needs journal entry "' + w.journal + '", which no scene gives.');
+        if (!w.cost || !w.gave) errors.push('Witness "' + w.name + '" needs both cost and gave.');
+      });
+      const blank = WS.newState('Lamp');
+      if (LP.litIds(blank).length) errors.push('A new game starts with a lamp already lit.');
+      info.push('The Lamp: ' + LP.lamps.map(l => l.name + ' (' + l.deeds.length + ' deeds)').join(', ') + '; ' + LP.witnesses.length + ' witnesses.');
+    }
+    if (REV) Object.keys(REV.chapters || {}).forEach(n => {
+      const c = REV.chapters[n];
+      (c.costs || []).forEach(d => { if (!setFlags[d.flag] && !setFlags.wounded) errors.push('Cost "' + d.text + '" uses flag "' + d.flag + '", which is never set.'); });
+      if (!c.grew || !c.grew.fact || !c.grew.bible || !c.grew.interpretation) errors.push('Chapter ' + n + ' needs "grew" with fact, bible and interpretation.');
+      if (!c.family) errors.push('Chapter ' + n + ' needs a family question.');
+    });
+    // Conversion, prayer and quiz knowledge never earn points; dodging, slander, plunder and lies never raise any.
+    const UNSCORED = ['newHeart', 'prayedHartleys'], WRONG = ['debateDodge', 'setLibel', 'flatteredTutor', 'plunderedLacey'];
+    Object.keys(scenes).forEach(id => (scenes[id].scene.choices || []).forEach((c, i) => {
+      const e = c.effects || {}, f = e.flags || [], st = e.stats || {};
+      if (f.some(x => UNSCORED.indexOf(x) !== -1) && Object.keys(st).length) errors.push('Scene "' + id + '" choice ' + (i + 1) + ' gives points for conversion or prayer.');
+      if (f.some(x => WRONG.indexOf(x) !== -1) && Object.keys(st).some(k => st[k] > 0)) errors.push('Scene "' + id + '" choice ' + (i + 1) + ' rewards a wrong.');
+    }));
+    Object.keys(CH).forEach(cid => { if (CH[cid].type === 'quiz' && CH[cid].onPass && CH[cid].onPass.stats) errors.push('Quiz "' + cid + '" raises a character score: knowledge is counted separately.'); });
+
     /* ---------- Save repair ---------- */
     if (WS.migrate) {
       const first = chapters[0];
@@ -508,6 +540,9 @@
       const g = WS.newState('Cap'); g.chapter = 1;
       for (let k = 0; k < 6; k++) WS.applyEffects({ stats: { courage: 1 } }, g);
       if (g.stats.courage !== 1 + WS.CHAPTER_GAIN_CAP) errors.push('Stat cap: courage rose by more than ' + WS.CHAPTER_GAIN_CAP + ' in one chapter.');
+      // A loss gives back room under the cap, so doing right after a fall still counts.
+      WS.applyEffects({ stats: { courage: -1 } }, g); WS.applyEffects({ stats: { courage: 1 } }, g);
+      if (g.stats.courage !== 1 + WS.CHAPTER_GAIN_CAP) errors.push('Stat cap: a loss could not be made good in the same chapter.');
       // A failed challenge can later be passed; a passed one cannot be undone.
       const d = { type: 'quiz', onPass: { flags: ['p'] }, onFail: { flags: ['f'] } };
       const c = WS.newState('Retry');
@@ -549,7 +584,7 @@
         if (runHtml.indexOf('../' + s) === -1) problems.push('tests/run.html does not load ' + s + '.');
       });
 
-      const result = runChecks(ctx.STORY_CHAPTERS || [], ctx.VERSES || {}, ctx.WS, { challenges: ctx.CHALLENGES || {}, actions: ctx.ACTIONS || {}, say: ctx.ACTION_SAY, sayPlain: ctx.ACTION_SAY_PLAIN, plain: ctx.PLAIN, review: ctx.REVIEW, figures: ctx.FIGURES });
+      const result = runChecks(ctx.STORY_CHAPTERS || [], ctx.VERSES || {}, ctx.WS, { challenges: ctx.CHALLENGES || {}, actions: ctx.ACTIONS || {}, say: ctx.ACTION_SAY, sayPlain: ctx.ACTION_SAY_PLAIN, plain: ctx.PLAIN, review: ctx.REVIEW, lamps: ctx.LAMPS, figures: ctx.FIGURES });
       result.errors = problems.concat(result.errors);
       result.info.forEach(m => console.log('  ' + m));
       result.warnings.forEach(m => console.log('WARNING: ' + m));

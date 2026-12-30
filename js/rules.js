@@ -6,13 +6,31 @@
   const SAVE_VERSION = 1;
   const STATS = ['faith', 'courage', 'leadership', 'mercy', 'trust', 'friendship'];
   const STAT_LABELS = {
-    faith: 'Faith',
+    faith: 'Faithfulness',        // deeds, not saving faith: no number can measure that
     courage: 'Courage',
-    leadership: 'Leadership',
+    leadership: 'Servant leadership',
     mercy: 'Mercy',
     trust: "Men's trust",
     friendship: "Edmund's friendship"
   };
+  // Shown as bars. Men's trust and Edmund's friendship are kept as numbers but shown in words.
+  const BAR_STATS = ['faith', 'courage', 'leadership', 'mercy'];
+  const STAT_MEANINGS = {
+    faith: 'Doing what God\'s Word says, even when it costs you.',
+    courage: 'Doing right when you are afraid.',
+    leadership: 'Using your strength for other people\'s good.',
+    mercy: 'Being kind when you could be hard.'
+  };
+  const PEOPLE_CHANGES = {
+    friendship: ['Edmund is a closer friend', 'Edmund is more distant'],
+    trust: ['The men trust you more', 'The men trust you less']
+  };
+  function peopleLines(s) {
+    const f = s.stats.friendship || 0, t = s.stats.trust || 0;
+    const out = ['Edmund: ' + (f >= 4 ? 'a close friend, though you disagree.' : f >= 2 ? 'your cousin and your friend, though you disagree.' : 'distant, though still your cousin.')];
+    if (t > 0) out.push('The men: ' + (t >= 3 ? 'they trust you.' : 'they are beginning to trust you.'));
+    return out;
+  }
   const ITEM_LABELS = {
     familyBible: 'The family Bible (Geneva, dated 1599)',
     edmundToken: "Edmund's signet ring"
@@ -20,7 +38,8 @@
   const STAT_MIN = 0;
   const STAT_MAX = 10;
   // A stat can rise by at most this much in one chapter, so that six chapters
-  // of choices do not pin every stat at 10 early (losses are never capped).
+  // of choices do not pin every stat at 10 early. It limits the net rise: a loss is never
+  // capped, and gives back room, so that doing right after a fall still counts.
   const CHAPTER_GAIN_CAP = 3;
 
   function newState(name) {
@@ -39,6 +58,8 @@
       jkeys: {},
       seen: {},
       done: {},
+      right: null,      // { reviewItemId or 'v:' + verseId: 1 } answered correctly at least once (null: not worked out yet)
+      lampsTold: null,  // lamps already announced (null: not worked out yet)
       recalled: {},     // { recallId: 'right' | 'wrong' } for in-story recall questions
       lastChanges: []
     };
@@ -138,7 +159,10 @@
       const after = Math.max(STAT_MIN, Math.min(STAT_MAX, before + delta));
       s.stats[k] = after;
       const d = after - before;
-      if (d) msgs.push((STAT_LABELS[k] || k) + ' ' + (d > 0 ? '+' : '') + d);
+      const g0 = s.gains && s.gains[s.chapter];
+      if (d < 0 && g0 && g0[k]) g0[k] = Math.max(0, g0[k] + d);
+      if (d && PEOPLE_CHANGES[k]) msgs.push(PEOPLE_CHANGES[k][d > 0 ? 0 : 1]);
+      else if (d) msgs.push((STAT_LABELS[k] || k) + ' ' + (d > 0 ? '+' : '') + d);
     });
     (eff.flags || []).forEach(f => { s.flags[f] = true; });
     (eff.unflag || []).forEach(f => { delete s.flags[f]; });
@@ -367,7 +391,7 @@
   }
 
   const WS = {
-    SAVE_VERSION, STATS, STAT_LABELS, ITEM_LABELS, STAT_MIN, STAT_MAX, CHAPTER_GAIN_CAP,
+    SAVE_VERSION, STATS, BAR_STATS, STAT_LABELS, STAT_MEANINGS, peopleLines, ITEM_LABELS, STAT_MIN, STAT_MAX, CHAPTER_GAIN_CAP,
     newState, migrate, checkReq, checkValue, choiceOutcome, addJournal, applyEffects, enterScene, resolveChallenge, resolveAction, boutStakes, boutExchange, boutPlayerHp, BOUT_TABLE, visibleText, fill,
     buildQuizQuestion
   };

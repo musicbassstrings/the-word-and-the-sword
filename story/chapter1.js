@@ -59,13 +59,13 @@ window.STORY_CHAPTERS.push({
       choices: [
         { text: 'Say the verse back to her until you have it by heart.',
           to: 'c1_heritage',
-          effects: { learn: ['ps119_105'], stats: { faith: 1 } } },
+          effects: { learn: ['ps119_105'] } },
         { text: 'Ask her why men once died to put the Bible into English.',
           to: 'c1_heritage',
           effects: { flags: ['askedHeritage'] } },
         { text: 'Kiss her cheek and run for the green. The drill starts at seven.',
           to: 'c1_drill',
-          effects: { flags: ['skippedHeritage'], stats: { courage: 1 } } }
+          effects: { flags: ['skippedHeritage'] } }
       ]
     },
 
@@ -90,7 +90,7 @@ window.STORY_CHAPTERS.push({
       choices: [
         { text: 'Promise her you will guard the Word as they did.',
           to: 'c1_drill',
-          effects: { stats: { faith: 1 }, flags: ['promise'],
+          effects: { flags: ['promise'],
             journal: [{ type: 'event', title: 'A promise', text: 'You promised Mother that you would guard the Word as Tyndale and the Geneva exiles did.' }] } },
         { text: 'Ask her why the King\'s bishops dislike the notes in the Geneva Bible.',
           to: 'c1_drill',
@@ -130,7 +130,7 @@ window.STORY_CHAPTERS.push({
         { text: 'Grab the match out of his hand.',
           to: 'c1_keg',
           check: { stat: 'courage', need: 2,
-            plus: [{ flags: ['promise'], n: 1, label: 'your promise to Mother' }] },
+            plus: [{ flags: ['promise'], n: 1, label: 'your promise to Mother' }, { flags: ['askedHeritage'], n: 1, label: 'the martyrs\' example' }] },
           effects: { flags: ['kegGrab', 'thorneGrudge'], stats: { courage: 1 },
             journal: [{ key: 'ev_keg', type: 'event', title: 'The powder keg', text: 'On the drill green you snatched a burning match out of Gideon Thorne\'s hand as he swung it over an open powder keg. Thorne, the tanner\'s son, had to thank you in front of everyone. He has not forgiven you for it.' }] },
           fail: { effects: { flags: ['kegGrab', 'kegBurn', 'thorneGrudge'],
@@ -222,7 +222,7 @@ window.STORY_CHAPTERS.push({
           effects: { flags: ['debateVerse'], stats: { faith: 1, leadership: 1 } } },
         { text: 'Laugh, and change the subject. He is your cousin, and it is too fine a day to quarrel about religion.',
           to: 'c1_debate1',
-          effects: { flags: ['debateDodge'], stats: { friendship: 1, faith: -1 } } }
+          effects: { flags: ['debateDodge'], stats: { faith: -1 } } }
       ]
     },
 
@@ -535,11 +535,11 @@ window.STORY_CHAPTERS.push({
       choices: [
         { text: 'Refuse. Argue against the bishops with the truth, not with filth.',
           to: 'c1_whitehorse',
-          effects: { flags: ['refusedLibel'], stats: { mercy: 1, faith: 1 },
+          effects: { flags: ['refusedLibel'], stats: { mercy: 1, faith: 1, courage: 1 },
             journal: [{ type: 'event', title: 'The pamphlet', text: 'You refused to set a filthy pamphlet against the bishops. Will stood with you, and the two of you lost a week\'s wages for it.' }] } },
         { text: 'Set it. The bishops cut off better men\'s ears.',
           to: 'c1_whitehorse',
-          effects: { flags: ['setLibel'], stats: { courage: 1, mercy: -1 },
+          effects: { flags: ['setLibel'], stats: { faith: -1, mercy: -1 },
             journal: [{ type: 'event', title: 'The pamphlet', text: 'You set a jeering pamphlet against the bishops. It sold well. You did not read it twice.' }] } }
       ]
     },
@@ -561,7 +561,6 @@ window.STORY_CHAPTERS.push({
       ],
       effects: {
         learn: ['acts5_29'],
-        stats: { faith: 1 },
         journal: [
           { type: 'event', title: 'Master Hale\'s letter', text: 'Master Hale wrote to you about Romans 13 and Acts 5:29: both are Scripture, and an honest man must ask when each one applies. Refusing a wicked command is one thing; taking up arms is another, and needs lawful lesser magistrates.' },
           { key: 'lesserMagistrates', type: 'history', title: 'Lesser magistrates',
@@ -585,7 +584,7 @@ window.STORY_CHAPTERS.push({
             journal: [{ type: 'event', title: 'Mr Ainsworth\'s address', text: 'Your Royalist tutor asked you to your face whether the King had done wrong. You told him the truth, respectfully, and would not sign his loyal address.' }] } },
         { text: 'Tell him what he wants to hear, and sign. It costs nothing, and he has been kind to you.',
           to: 'c1_whitehorse',
-          effects: { flags: ['flatteredTutor'], stats: { faith: -1, friendship: 1 },
+          effects: { flags: ['flatteredTutor'], stats: { faith: -1 },
             journal: [{ type: 'event', title: 'Mr Ainsworth\'s address', text: 'You signed your tutor\'s loyal address to the King, though you did not believe a word of it.' }] } },
         { text: 'Stammer that you do not know, and say nothing more.',
           to: 'c1_whitehorse',
@@ -623,7 +622,7 @@ window.STORY_CHAPTERS.push({
       choices: [
         { text: 'Read Mother\'s verse, and give yourself to Christ, as Bilney did.',
           to: 'c1_newheart',
-          effects: { flags: ['newHeart'], stats: { faith: 1 } } }
+          effects: { flags: ['newHeart'] } }   // never points: Christ's gift, not an achievement
       ]
     },
 
@@ -668,7 +667,7 @@ window.STORY_CHAPTERS.push({
         { text: 'Answer with Peter: "We ought rather to obey God than men." No king may command what God forbids.',
           to: 'c1_debate2_end',
           requires: { verses: ['acts5_29'] },
-          effects: { flags: ['honestDebate'], stats: { faith: 1, courage: 1 } } },
+          effects: { flags: ['honestDebate'], stats: { courage: 1 } } },
         { text: 'Argue that Parliament is a lawful power too, a lesser magistrate under God and the laws of England, and may resist the King\'s evil counsellors when petitions fail.',
           to: 'c1_debate2_end',
           effects: { flags: ['lawfulDebate'], stats: { leadership: 1 },
@@ -676,7 +675,7 @@ window.STORY_CHAPTERS.push({
               text: 'Reformation writers taught that when a ruler breaks God\'s law, lower lawful authorities (nobles, towns, parliaments) may, and sometimes must, resist him, while private persons should refuse wicked commands and suffer rather than take up arms. The French Huguenot book *Vindiciae contra Tyrannos* ("A Defence of Liberty against Tyrants", 1579) set out this case. Parliament\'s supporters used it in the 1640s; Royalists answered that Parliament had no authority over its King.' }] } },
         { text: 'Answer his Babel: Christ gave His church pastors, teachers and elders, not lords. Pull the bishops up root and branch, and the church will be ruled by the Word at last.',
           to: 'c1_debate2_end',
-          effects: { flags: ['rootBranch'], stats: { faith: 1, leadership: 1 },
+          effects: { flags: ['rootBranch'], stats: { courage: 1 },
             journal: [{ key: 'rootAndBranch', type: 'history', title: 'Root and Branch',
               text: 'In December 1640 a petition signed by about 15,000 Londoners asked Parliament to abolish government by bishops "root and branch". In 1641 the Commons debated a Root and Branch Bill to do it, and Oliver Cromwell was among its supporters. Parliament finally abolished archbishops and bishops in 1646.' }] } }
       ]
@@ -697,7 +696,11 @@ window.STORY_CHAPTERS.push({
           text: 'In 1603 Puritan ministers presented King James I with the Millenary Petition, asking among other things that the sign of the cross in baptism, the ring in marriage and the compulsory surplice be done away with. At the Hampton Court Conference in 1604, James refused most of their requests, warning "No bishop, no King." He granted one request, made by the Puritan scholar John Reynolds: a new translation of the Bible, which became the King James Version of 1611.' }
       ],
       choices: [
-        { text: 'Shake his hand, and let him go.', to: 'c1_hartleys' }
+        { text: 'Shake his hand, and let him go.', to: 'c1_hartleys' },
+        // Friendship grows by shared life, never by giving ground on the Word.
+        { text: 'You have not given an inch, and neither has he. Spend your last pennies on a supper for you both, and ask after his father, Margaret and the horses.', to: 'c1_hartleys',
+          effects: { stats: { friendship: 1 },
+            journal: [{ type: 'event', title: 'Supper with Edmund', text: 'After you and Edmund had argued about the King, you spent your last pennies on a supper together, and talked of his father, Margaret and the horses. Neither of you had changed his mind, and you parted as friends.' }] } }
       ]
     },
 
@@ -747,7 +750,7 @@ window.STORY_CHAPTERS.push({
             journal: [{ type: 'event', title: 'Josiah Hartley', text: 'You met Josiah Hartley, home from Connecticut to fight for Parliament, and he wrote out for you how a New England church is gathered by covenant.' }] } },
         { text: 'Ask Josiah and his father to pray with you for England, as they prayed at Wethersfield.',
           to: 'c1_standard',
-          effects: { flags: ['prayedHartleys'], stats: { faith: 1 },
+          effects: { flags: ['prayedHartleys'],   // prayer is never scored
             journal: [{ type: 'event', title: 'Josiah Hartley', text: 'You met Josiah Hartley, home from Connecticut to fight for Parliament, and prayed with him and his father for England.' }] } }
       ]
     },
@@ -810,7 +813,7 @@ window.STORY_CHAPTERS.push({
         { text: 'Let the men share out his purse, as pay for a cold night\'s work.',
           to: 'c1_home',
           requires: { flags: ['beatLacey'] },
-          effects: { flags: ['plunderedLacey'], stats: { faith: -1, mercy: -1, trust: 1 },
+          effects: { flags: ['plunderedLacey'], stats: { faith: -1, mercy: -1, leadership: -1 },
             journal: [{ type: 'event', title: 'Master Lacey', text: 'You let your men empty the purse of the scholar you disarmed, Master Lacey, though Master Hale had charged you: no plunder.' }] } },
         { text: 'Let him go, and follow the cart to the castle.',
           to: 'c1_home',

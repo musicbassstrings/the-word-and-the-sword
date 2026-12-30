@@ -21,6 +21,7 @@
   <script src="js/verses.js"></script>
   <script src="js/challenges.js"></script><script src="js/figures.js"></script>
   <script src="js/review.js"></script>
+  <script src="js/lamps.js"></script>
   <!-- Keep this list of story files the same as in index.html. -->
   <script src="story/chapter1.js"></script>
   <script>
@@ -44,6 +45,16 @@
     var seen = S.seen || {}, done = S.done || {}, recalled = S.recalled || {};
     html += '<section><h2>' + esc(S.name) + ', Chapter ' + esc(S.chapter) + '</h2>' +
       '<p>Scenes visited: ' + Object.keys(seen).length + '.</p></section>';
+
+    // The Lamp and the witnesses
+    var L = window.LAMPS;
+    if (L) {
+      var lit = L.status(S).filter(function (l) { return l.deeds.length; });
+      html += '<section><h2>The Lamp</h2><p>The game asks where God\'s Word has gone because the hero was faithful. It never scores faith, prayer or conversion.</p>' +
+        (lit.length ? '<ul class="simple-list">' + lit.map(function (l) { return '<li><strong>' + esc(l.name) + ':</strong> ' + l.deeds.map(esc).join(' ') + '</li>'; }).join('') + '</ul>' : '<p>No lamps lit yet.</p>') + '</section>';
+      var ws = L.met(S);
+      if (ws.length) html += '<section><h2>Witnesses met (' + ws.length + ')</h2><ul class="simple-list">' + ws.map(function (w) { return '<li><strong>' + esc(w.name) + '.</strong> What it cost: ' + esc(w.cost) + ' What they passed on: ' + esc(w.gave) + '</li>'; }).join('') + '</ul></section>';
+    }
 
     // Verses
     var vs = (S.verses || []).filter(function (id) { return V[id]; });

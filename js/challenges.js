@@ -114,7 +114,8 @@
           { question: 'Who was the chief author of the Book of Common Prayer?', answer: 'Thomas Cranmer' }
         ]
       },
-      onPass: { stats: { faith: 1 }, flags: ['passedExam1'],
+      // No stat: knowledge is counted under "What you have learned", not as a virtue.
+      onPass: { flags: ['passedExam1'],
         journal: [{ key: 'quiz_c1', replace: true, type: 'training', title: 'Passed your tutor\'s examination', text: 'You answered your tutor well in Scripture and history.' }] },
       onFail: { flags: ['triedExam1'],
         journal: [{ key: 'quiz_c1', type: 'training', title: 'Your tutor\'s examination', text: 'Your tutor sent you away to study harder. You may try again from the Menu (Practice and quizzes); the journal entries marked History hold the answers.' }] },

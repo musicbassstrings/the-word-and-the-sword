@@ -1,6 +1,6 @@
 # The Word and the Sword (working title)
 
-A single-player, text-based role-playing game of the British Civil Wars (1640-1651).
+An interactive historical fiction of the British Civil Wars (1640-1651), for a single player.
 
 ## How to start
 1. Unzip this folder.
@@ -24,9 +24,11 @@ Plus: one HEMA practice and one knowledge quiz per chapter. Quiz questions come 
 Learning features (December 2026, after the educator, game developer, web developer and graphic designer reviews):
 - `js/review.js` holds the learning content: review questions keyed to journal entries, in-story recall questions asked by characters, "Think about it" prompts, and each chapter's recap, timeline and deeds.
 - The quiz asks 5 questions (4 to pass): a verse learned in the story, two from the journal, one from each sheet tab. Missed journal questions come back first next time (stored under `wordsword.review.v1`).
-- Choices that use a verse ask the player to say it first (right: Faith +1; wrong: shown kindly, no penalty).
+- Choices that use a verse ask the player to say it first (right: it counts as remembered; wrong: shown kindly, no penalty).
 - A failed or skipped challenge can be retried for its reward from Menu, Practice and quizzes.
-- Each stat can rise at most 3 points per chapter, so later chapters' gates stay meaningful.
+- Each stat can rise by at most 3 points (net) per chapter, so later chapters' gates stay meaningful.
+- Scoring (December 2026): the Lamp (Home, Church, Town, Nation), What you have learned (His Story, His Word, Witnesses) and Your character. See "Scoring" in `CLAUDE.md`.
+- Save and load: many saved spots, save files, Undo, and save codes. A save from an older version still loads.
 - Old or incomplete saves are repaired on loading instead of being dropped.
 - `parent.html` (Menu, "For parents") shows progress, verses, history to go over, and talking points.
 - Read aloud uses the browser's own voice. The page follows the device's dark mode.

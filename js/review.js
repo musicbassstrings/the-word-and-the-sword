@@ -232,7 +232,6 @@
         { flag: 'floodBoat', text: 'Roused the street and rowed out to save Tom Barker\'s father' },
         { flag: 'raidHidden', text: 'Hid the press from the Proctor\'s men' },
         { flag: 'honestTutor', text: 'Told your Royalist tutor the truth to his face' },
-        { flag: 'newHeart', text: 'Trusted Christ alone to save you, at the door of the White Horse' },
         { flag: 'debateWord', text: 'Told Edmund that no bishop may bind the conscience beyond the Word' },
         { flag: 'honestDebate', text: 'Answered Edmund with Peter: obey God rather than men' },
         { flag: 'rootBranch', text: 'Stood for a church ruled by the Word, without lord bishops' },
@@ -244,8 +243,27 @@
         { flag: 'beatPryor', text: 'Beat Sergeant Pryor in a bout' },
         { flag: 'promise', text: 'Promised your mother to guard the Word as your forebears did' }
       ],
+      // What the hero's faithfulness, or his mistakes, cost him. Listed, never scored.
+      costs: [
+        { flag: 'taughtTom', text: 'Two evenings a week, all winter, given to Tom Barker' },
+        { flag: 'refusedLibel', text: 'A week\'s wages, lost for refusing to print slander' },
+        { flag: 'honestTutor', text: 'The favour of a kind tutor, put at risk for the truth' },
+        { flag: 'kegBurn', text: 'A burned hand at the powder keg' },
+        { flag: 'floodSwept', text: 'Nearly drowned going out to Tom\'s father' },
+        { flag: 'iceFever', text: 'A fortnight of fever after going onto the ice for Margaret' },
+        { flag: 'raidCaught', text: 'A week shut inside the college after the Proctor\'s raid' },
+        { flag: 'laceyWound', text: 'A wound from Master Lacey\'s rapier' }
+      ],
+      // "What grew from it": one link from then to now, with fact, Bible teaching and interpretation kept apart.
+      grew: {
+        title: 'Every child taught to read',
+        fact: 'In 1642 Massachusetts told the leaders of every town to see that children could read and understand the principles of religion and the laws. In 1647 it ordered every town of fifty households to keep a schoolmaster.',
+        bible: 'Parents are to teach God\'s words diligently to their children (Deuteronomy 6:6-7).',
+        interpretation: 'Christian writers such as Stephen McDowell and Vishal Mangalwadi argue that schooling for every child, and not only for the rich, grew from the belief that everyone should be able to read God\'s Word.'
+      },
+      family: 'Whom could you teach, or share God\'s Word with, this week?',
       // A count of moments that could have gone another way, without saying which.
-      branchMoments: 14
+      branchMoments: 15
     }
   };
 

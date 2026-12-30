@@ -11,11 +11,14 @@
   const FIGURES = window.FIGURES || {};   // lesson drawings (js/figures.js)
   const SHEET = window.SHEET;
   const REVIEW = window.REVIEW || { items: [], recall: {}, think: {}, chapters: {} };
+  const LAMPS = window.LAMPS;             // the Lamp and the Witnesses (js/lamps.js)
   const CHAPTERS = {};
   (window.STORY_CHAPTERS || []).forEach(c => { CHAPTERS[c.id] = c; });
 
   const AUTO_KEY = 'wordsword.autosave.v1';
-  const SAVE_KEY = 'wordsword.save.v1';
+  const SAVE_KEY = 'wordsword.save.v1';       // the single manual save of older versions; moved into SPOTS_KEY
+  const SPOTS_KEY = 'wordsword.spots.v1';     // saved spots: [{ id, at, game }], newest first
+  const UNDO_KEY = 'wordsword.undo.v1';       // { at, game }: the game that was replaced by the last load
   const PREF_KEY = 'wordsword.prefs.v1';
   const REVIEW_KEY = 'wordsword.review.v1';   // spaced review: { itemId: box 0-4 }
 
@@ -145,14 +148,16 @@
   }
 
   /* ---------- Toasts ---------- */
+  const isUp = m => / \+\d+$|^(Verse learned|Received|Remembered|Lamp lit|The Heart is lit)|a closer friend$|trust you more$/.test(m);
+  const isDown = m => / -\d+$|^Lost|more distant$|trust you less$/.test(m);
   function toast(msgs) {
     (msgs || []).forEach((m, i) => {
       setTimeout(() => {
         const t = document.createElement('div');
         t.className = 'toast';
         t.textContent = m;
-        if (/ \+\d+$/.test(m) || /^(Verse learned|Received|Remembered)/.test(m)) t.classList.add('up');
-        else if (/ -\d+$/.test(m) || /^Lost/.test(m)) t.classList.add('down');
+        if (isUp(m)) t.classList.add('up');
+        else if (isDown(m)) t.classList.add('down');
         toastBox.appendChild(t);
         requestAnimationFrame(() => t.classList.add('show'));
         setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 4500);
@@ -191,27 +196,22 @@
     topbar.hidden = true;
     closePanel();
     const auto = repairSave(lsGet(AUTO_KEY));
-    const slot = repairSave(lsGet(SAVE_KEY));
+    importOldSlot();
     app.innerHTML =
       '<section class="title-screen">' +
         EMBLEM +
         '<h1>The Word and the Sword</h1>' +
-        '<p class="sub">A tale of the British Civil Wars, 1640–1651</p>' +
+        '<p class="sub">An interactive historical fiction of the British Civil Wars, 1640–1651</p>' +
         verseHtml('ps119_105') +
         '<div class="stack" id="title-buttons"></div>' +
-        '<p class="small-print">Progress saves automatically in this browser. To carry it to another device, use Menu, then Move to another device.</p>' +
+        '<p class="small-print">Progress saves automatically in this browser. To keep several spots in the story, or carry your game to another device, use Save and load.</p>' +
       '</section>';
     const box = document.getElementById('title-buttons');
     if (auto) {
       addButton(box, 'Continue (' + auto.name + ', ' + sceneLabel(auto) + ')', () => loadState(auto));
     }
     addButton(box, 'New game', showNameEntry, auto ? 'secondary' : '');
-    if (slot) {
-      addButton(box, 'Load saved game (' + slot.name + ', ' + sceneLabel(slot) + ')', () => {
-        if (!auto || window.confirm('Load your saved game? It replaces the game you would continue.')) loadState(slot);
-      }, 'secondary');
-    }
-    addButton(box, 'Load a save code', openSaveCode, 'secondary');
+    addButton(box, 'Save and load', openSaves, 'secondary');
     const first = box.querySelector('button');
     if (first) first.focus({ preventScroll: true });
   }
@@ -250,7 +250,8 @@
       e.preventDefault();
       const name = input.value.replace(/[^\p{L}' -]/gu, '').trim().slice(0, 24) || 'Thomas';
       // Ask before replacing any autosave at all, even one this version cannot read.
-      if (lsGet(AUTO_KEY) && !window.confirm('Starting a new game replaces your current autosave. Continue?')) return;
+      if (lsGet(AUTO_KEY) && !window.confirm('Start a new game? It replaces the game you would continue. To go back to that game, choose Undo in Save and load.')) return;
+      if (!stashUndo() && lsGet(AUTO_KEY) && !window.confirm('This browser could not keep a copy of your current game. Start a new one anyway?')) return;
       S = WS.newState(name);
       startChapter(1);
     });
@@ -297,9 +298,27 @@
     delete S.savedAt;
     const repaired = S.repaired;
     delete S.repaired;
+    prepareState();
     autosave();
     renderScene();
     toast(['Welcome back, ' + S.name].concat(repaired ? ['The story has changed since you saved, so you start again at the beginning of this chapter.'] : []));
+  }
+
+  /* Fields added in December 2026. A save from before then is filled in from what it already
+     holds: lamps from its choices, and history answers from this browser's review record. */
+  function prepareState() {
+    if (!S.right || typeof S.right !== 'object' || Array.isArray(S.right)) {
+      S.right = {};
+      const boxes = reviewBoxes();
+      REVIEW.items.forEach(it => { if (S.jkeys[it.journal] && boxes[it.id] > 0) S.right[it.id] = 1; });
+    }
+    if (!Array.isArray(S.lampsTold)) S.lampsTold = LAMPS.litIds(S);
+  }
+  // Messages for lamps lit since the last look.
+  function newLamps() {
+    const fresh = LAMPS.litIds(S).filter(id => S.lampsTold.indexOf(id) === -1);
+    S.lampsTold = S.lampsTold.concat(fresh);
+    return fresh.map(id => id === 'heart' ? 'The Heart is lit: Christ\'s gift' : 'Lamp lit: ' + LAMPS.lamps.find(l => l.id === id).name);
   }
 
   function findScene(id) {
@@ -316,6 +335,7 @@
       addButton(document.getElementById('err-buttons'), 'Back to title screen', showTitle);
       return;
     }
+    prepareState();
     S.chapter = found.ch.id;
     S.scene = id;
     let msgs = pending;
@@ -324,6 +344,7 @@
       S.seen[id] = true;
       msgs = msgs.concat(WS.enterScene(found.scene, S, VERSES));
     }
+    msgs = msgs.concat(newLamps());
     // One "Journal updated", and the changes kept on screen under the scene heading.
     msgs = msgs.filter((m, i) => m !== 'Journal updated' || msgs.indexOf(m) === i);
     S.lastChanges = msgs;
@@ -347,7 +368,7 @@
       // Every scene has an h1 for screen readers; without its own title it is hidden, so the date is not shown twice.
       '<h1 class="scene-title' + (sc.title ? '' : ' sr-only') + '" tabindex="-1">' + (sc.title ? fmt(sc.title) : esc(sc.when || ('Chapter ' + ch.id))) + '</h1>' +
       (changes.length ? '<p class="changes" role="status"><span class="changes-label">What changed:</span> ' +
-        changes.map(m => '<span class="chg' + (/ -\d+$|^Lost/.test(m) ? ' down' : / \+\d+$|^(Verse|Received|Remembered)/.test(m) ? ' up' : '') + '">' + esc(m) + '</span>').join(' ') + '</p>' : '') +
+        changes.map(m => '<span class="chg' + (isDown(m) ? ' down' : isUp(m) ? ' up' : '') + '">' + esc(m) + '</span>').join(' ') + '</p>' : '') +
       (speechOk() ? '<div class="read-aloud" id="read-aloud" role="group" aria-label="Read aloud"></div>' : '') +
       '<div class="scene-text">' +
       paras(sc.text, plainFor(S.scene, 'text')) +
@@ -391,7 +412,7 @@
       if (next) addButton(box, 'Begin Chapter ' + next.id + ': ' + next.title, () => startChapter(next.id));
       else addButton(box, 'Chapter ' + (ch.id + 1) + ' is coming in the next update', () => {}).disabled = true;
       addButton(box, 'Read your journal', () => openJournal('all'), 'secondary');
-      addButton(box, 'Save game', saveGame, 'secondary');
+      addButton(box, 'Save this spot', saveSpot, 'secondary');
       addButton(box, 'Back to title screen', showTitle, 'secondary');
     } else if (pendingChallenge) {
       startChallenge(chId, document.getElementById('challenge'), false);
@@ -515,6 +536,7 @@
         q.prompt = VERSES[id].ref + ' (ESV): fill in the missing word.';
         q.esv = true;
         q.notice = ESV_NOTICE;
+        q.verseId = id;
         return q;
       }
     }
@@ -522,6 +544,7 @@
     const q = WS.buildQuizQuestion(verseRow(id), 'Scripture Memory', pool, shuffle);
     q.tab = 'A verse you learned';
     q.prompt = VERSES[id].ref + ' (' + VERSES[id].edition + '): fill in the missing word.';
+    q.verseId = id;
     return q;
   }
 
@@ -605,7 +628,7 @@
       scroll: false,
       focus: false,
       feedback: (ok, q) => (ok ? 'Right. ' + r.right : r.wrong + (r.verse ? ' ' + verseFullText(r.verse, q) : '')),
-      onAnswer: ok => { S.recalled[id] = ok ? 'right' : 'wrong'; autosave(); },
+      onAnswer: ok => { S.recalled[id] = ok ? 'right' : 'wrong'; if (ok && r.verse) S.right['v:' + r.verse] = 1; autosave(); },
       nextLabel: 'Go on',
       onNext: () => {
         box.innerHTML = '<p class="small-note recall-done">' + esc(r.who) + ' asked you a question here (' +
@@ -623,7 +646,7 @@
     });
   }
 
-  /* A verse-gated choice: say the verse first. Right: a small bonus. Wrong: see it, and go on. */
+  /* A verse-gated choice: say the verse first. Right: it counts as remembered. Wrong: see it, and go on. */
   function reciteThen(c, verseId) {
     const list = document.getElementById('choices');
     const box = document.getElementById('recall');
@@ -635,7 +658,7 @@
       intro: 'You chose to use a verse you learned. Can you say it?',
       feedback: (ok, q) => ok ? 'Right. You said it from memory.' : 'Here it is: say it with me. ' + verseFullText(verseId, q),
       onAnswer: ok => {
-        if (ok) bonus = ['Remembered: ' + VERSES[verseId].ref].concat(WS.applyEffects({ stats: { faith: 1 } }, S, VERSES));
+        if (ok) { S.right['v:' + verseId] = 1; bonus = ['Remembered: ' + VERSES[verseId].ref]; }
       },
       nextLabel: 'Go on',
       onNext: () => choose(c, bonus)
@@ -1028,7 +1051,7 @@
       const box = document.getElementById('practice-box');
       if (box) {
         box.innerHTML = '<p class="feedback ' + (outcome === 'passed' ? 'ok' : 'no') + '" tabindex="-1">' +
-          (outcome === 'passed' ? 'Passed. The reward is yours.' : 'Not this time. You can try again whenever you like.') + '</p>';
+          (outcome === 'passed' ? (CHALLENGES[id].type === 'quiz' ? 'Passed. Well answered.' : 'Passed. The reward is yours.') : 'Not this time. You can try again whenever you like.') + '</p>';
         box.firstChild.focus();
       }
       toast(msgs);
@@ -1105,6 +1128,8 @@
     const r = reviewBoxes();
     r[id] = ok ? Math.min(4, (r[id] || 0) + 1) : 0;
     lsSet(REVIEW_KEY, r);
+    // What the player has got right at least once stays counted, even after a later miss.
+    if (ok && S && S.right) { S.right[id] = 1; autosave(); }
   }
   /* Up to n review questions on history the player has read in the journal,
      those answered wrongly or least often first. */
@@ -1129,7 +1154,7 @@
       '<p>' + fmt(def.intro) + '</p><p class="small-note" id="quiz-status">Fetching questions from the family question sheet…</p>' +
       '<div class="stack quiz-start"></div>';
     const startBox = box.querySelector('.quiz-start');
-    if (!practiceOnly && !inPanel) addButton(startBox, 'Skip for now (no reward)', () => finishChallenge(id, 'skipped', false), 'secondary');
+    if (!practiceOnly && !inPanel) addButton(startBox, 'Skip for now', () => finishChallenge(id, 'skipped', false), 'secondary');
     const tabs = def.tabs || [];
     Promise.all(tabs.map(t => (SHEET ? SHEET.loadTab(t) : Promise.resolve({ rows: null, live: false })))).then(results => {
       if (!document.body.contains(box)) return;
@@ -1164,7 +1189,7 @@
         box.insertBefore(note, startBox);
       }
       if (!questions.length) {
-        if (status) status.textContent = 'No questions could be loaded just now. Try again later; skipping costs nothing but the reward.';
+        if (status) status.textContent = 'No questions could be loaded just now. Try again later; skipping costs nothing.';
         return;
       }
       const need = Math.max(1, questions.length - (def.allowMisses != null ? def.allowMisses : 0));
@@ -1173,7 +1198,7 @@
       startBox.insertBefore(begin, startBox.firstChild);
     }).catch(() => {
       const status = box.querySelector('#quiz-status');
-      if (status) status.textContent = 'Something went wrong loading the questions. Try again later; skipping costs nothing but the reward.';
+      if (status) status.textContent = 'Something went wrong loading the questions. Try again later; skipping costs nothing.';
     });
   }
 
@@ -1184,7 +1209,7 @@
       const q = questions[i];
       askQuestion(box, q, {
         kicker: q.tab + ' (' + (i + 1) + ' of ' + questions.length + ')',
-        onAnswer: ok => { if (ok) right++; if (q.reviewId) markReview(q.reviewId, ok); },
+        onAnswer: ok => { if (ok) right++; if (q.reviewId) markReview(q.reviewId, ok); if (ok && q.verseId && S.right) { S.right['v:' + q.verseId] = 1; autosave(); } },
         nextLabel: i + 1 < questions.length ? 'Next question' : 'Finish',
         onNext: () => { i++; if (i < questions.length) show(); else done(); }
       });
@@ -1205,7 +1230,7 @@
     const ids = Object.keys(CHALLENGES).filter(id => S.done && S.done[id]);
     const reviewable = REVIEW.items.some(it => S.jkeys[it.journal]);
     openPanel('<h2 id="panel-title">Practice and quizzes</h2>' +
-      (ids.length || reviewable ? '<p class="small-note">Try any challenge you have reached again. If you skipped it or did not pass, you can still earn its reward. Otherwise replays do not change your stats.</p><div class="stack" id="practice-list"></div>'
+      (ids.length || reviewable ? '<p class="small-note">Try any challenge you have reached again. If you skipped it or did not pass, you can still pass it. What you answer correctly counts under "What you have learned".</p><div class="stack" id="practice-list"></div>'
         : '<p>You have not reached any challenges yet.</p>') +
       '<section class="challenge" id="practice-box" hidden></section>');
     const list = document.getElementById('practice-list');
@@ -1213,7 +1238,7 @@
     ids.forEach(id => {
       const def = CHALLENGES[id];
       const forReward = S.done[id] !== 'passed';
-      addButton(list, (def.type === 'hema' ? 'Practice: ' : 'Quiz: ') + def.title + (forReward ? ' (try again for the reward)' : ''), () => {
+      addButton(list, (def.type === 'hema' ? 'Practice: ' : 'Quiz: ') + def.title + (forReward ? (def.type === 'quiz' ? ' (try again)' : ' (try again for the reward)') : ''), () => {
         list.remove();
         box.hidden = false;
         if (def.type === 'hema') renderHema(id, def, box, !forReward, forReward);
@@ -1264,7 +1289,12 @@
       askQuestion(qbox, qs[i], {
         kicker: 'Remember (' + (i + 1) + ' of ' + qs.length + ')',
         scroll: false, focus: false,
-        onAnswer: ok => { if (ok) right++; markReview(qs[i].reviewId, ok); },
+        onAnswer: ok => {
+          if (ok) right++;
+          markReview(qs[i].reviewId, ok);
+          const l = document.getElementById('learned-now');
+          if (l) l.innerHTML = learnedHtml();
+        },
         nextLabel: i + 1 < qs.length ? 'Next question' : 'On to the timeline',
         onNext: () => { i++; show(); }
       });
@@ -1317,24 +1347,68 @@
     if (qs.length) show(); else timeline();
   }
 
+  /* ---------- Results: the Lamp, what you have learned, your character ---------- */
   function chapterSummaryHtml(ch) {
-    const learned = S.verses.map(id => VERSES[id] ? VERSES[id].ref : id);
+    const info = REVIEW.chapters[ch.id] || {};
+    const costs = (info.costs || []).filter(c => S.flags[c.flag]);
+    const g = info.grew;
     return '<section class="summary">' +
-      '<h3>' + esc(S.name) + ' at the end of Chapter ' + ch.id + '</h3>' +
-      statsHtml() +
-      '<h3>Verses learned (' + learned.length + ')</h3>' +
-      (learned.length ? '<ul class="simple-list">' + learned.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '<p>None yet.</p>') +
-      itemsHtml() +
+      '<h2>' + esc(S.name) + ' at the end of Chapter ' + ch.id + '</h2>' +
+      lampHtml() +
+      (costs.length ? '<h3>What it cost you</h3><ul class="simple-list">' + costs.map(c => '<li>' + esc(c.text) + '</li>').join('') + '</ul>' : '') +
+      '<div id="learned-now">' + learnedHtml() + '</div>' +
+      (g ? '<h3>What grew from it: ' + esc(g.title) + '</h3><dl class="grew">' +
+        '<dt>Fact</dt><dd>' + esc(g.fact) + '</dd><dt>The Bible teaches</dt><dd>' + esc(g.bible) + '</dd>' +
+        '<dt>Interpretation</dt><dd>' + esc(g.interpretation) + '</dd></dl>' : '') +
+      characterHtml() + itemsHtml() +
+      (info.family ? '<aside class="think"><h2>Talk about it at home</h2><p>' + esc(info.family) + '</p></aside>' : '') +
       '</section>';
   }
 
-  function statsHtml() {
-    return WS.STATS.map(k => {
+  function lampSvg(lit) {
+    return '<svg class="lamp-pic' + (lit ? ' lit' : '') + '" viewBox="0 0 32 40" aria-hidden="true">' +
+      '<circle class="lamp-glow" cx="16" cy="22" r="15"/>' +
+      '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">' +
+      '<circle cx="16" cy="4" r="2.5"/><path d="M8 13 16 7l8 6z"/><path d="M9 13v18h14V13M7 31h18l-2 4H9z"/></g>' +
+      '<path class="lamp-flame" d="M16 17c-3 4-3 8 0 10 3-2 3-6 0-10z"/></svg>';
+  }
+  function lampHtml() {
+    const heart = LAMPS.heartLit(S);
+    const row = (lit, name, meaning, body) => '<li class="lamp-row' + (lit ? ' lit' : '') + '">' + lampSvg(lit) +
+      '<div><strong>' + esc(name) + '</strong><span class="sr-only">' + (lit ? ' (lit)' : ' (not lit)') + '</span> ' +
+      '<span class="lamp-meaning">' + esc(meaning) + '</span>' + body + '</div></li>';
+    return '<h3>The Lamp</h3><p class="small-note">Where has God\'s Word gone because you were faithful?</p><ul class="lamps">' +
+      row(heart, 'The Heart', 'Lit by Christ. It is His gift, and cannot be earned.', '<p>' + (heart ? 'You trusted Christ alone to save you.' : 'Not lit yet.') + '</p>') +
+      LAMPS.status(S).map(l => row(!!l.deeds.length, l.name, l.meaning,
+        l.deeds.length ? l.deeds.map(d => '<p>' + esc(d) + '</p>').join('') : '<p>Not lit yet.</p>')).join('') +
+      '</ul><p class="small-note">The order, from the heart to the home, the church, the town and the nation, follows how Christian historians such as Stephen McDowell believe God uses His Word to change a people (interpretation).</p>';
+  }
+
+  // The real player's learning: counts that only ever rise, and never change the hero.
+  function learnedHtml() {
+    const right = S.right || {};
+    const hist = REVIEW.items.filter(it => S.jkeys[it.journal]);
+    const verses = S.verses.filter(v => VERSES[v]);
+    const known = verses.filter(v => right['v:' + v]);
+    const seenW = LAMPS.met(S);
+    return '<h3>What you have learned</h3>' +
+      '<p><strong>His Story:</strong> ' + hist.filter(it => right[it.id]).length + ' of ' + hist.length + ' history questions answered correctly so far.</p>' +
+      '<p><strong>His Word:</strong> ' + known.length + ' of ' + verses.length + ' verses remembered so far.</p>' +
+      (verses.length ? '<ul class="simple-list verse-list">' + verses.map(v => '<li>' + esc(VERSES[v].ref) + (right['v:' + v] ? ' <span class="known">remembered</span>' : '') + '</li>').join('') + '</ul>' : '') +
+      '<p><strong>Witnesses:</strong> ' + (seenW.length ? seenW.length + ' met so far. These were real people.' : 'none met yet.') + '</p>' +
+      seenW.map(w => '<details class="witness"><summary>' + esc(w.name) + ' <span class="small-note">(' + esc(w.when) + ')</span></summary>' +
+        '<p><strong>What it cost:</strong> ' + esc(w.cost) + '</p><p><strong>What they passed on:</strong> ' + esc(w.gave) + '</p></details>').join('') +
+      '<p class="small-note">To raise these counts, use Menu, then Practice and quizzes.</p>';
+  }
+
+  function characterHtml() {
+    return '<h3>Your character</h3>' + WS.BAR_STATS.map(k => {
       const v = S.stats[k] || 0;
       return '<div class="stat"><span>' + esc(WS.STAT_LABELS[k]) + '</span>' +
         '<span class="bar" aria-hidden="true"><span style="width:' + (v / WS.STAT_MAX * 100) + '%"></span></span>' +
-        '<span class="num">' + v + '</span></div>';
-    }).join('');
+        '<span class="num">' + v + '</span></div><p class="small-note stat-meaning">' + esc(WS.STAT_MEANINGS[k]) + '</p>';
+    }).join('') +
+      '<h3>People</h3><ul class="simple-list">' + WS.peopleLines(S).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>';
   }
 
   function itemsHtml() {
@@ -1416,15 +1490,11 @@
 
   function openCharacter() {
     if (!S) return;
-    const learned = S.verses.map(id => VERSES[id] ? VERSES[id].ref : id);
     openPanel(
       '<h2 id="panel-title">' + esc(S.name) + '</h2>' +
       '<p class="when">' + esc(sceneLabel(S)) + '</p>' +
-      statsHtml() +
-      itemsHtml() +
-      '<h3>Verses learned (' + learned.length + ')</h3>' +
-      (learned.length ? '<ul class="simple-list">' + learned.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '<p>None yet.</p>') +
-      '<p class="small-print">Values run from 0 to 10. Verses you have learned open new choices later in the story. The full text of each is in your journal.</p>'
+      lampHtml() + characterHtml() + itemsHtml() + learnedHtml() +
+      '<p class="small-print">Character runs from 0 to 10. Only what you do is measured here. God alone sees the heart (1 Samuel 16:7).</p>'
     );
   }
 
@@ -1468,45 +1538,186 @@
     } else if (e.text) {
       inner = '<p>' + fmt(e.text) + '</p>';
     }
-    return '<div class="entry"><span class="tag">' + esc(TYPE_LABEL[e.type] || e.type) + ' &middot; Chapter ' + e.chapter + '</span>' +
+    return '<div class="entry"><span class="tag">' + esc(TYPE_LABEL[e.type] || e.type) + ' &middot; Chapter ' + esc(e.chapter) + '</span>' +
       '<h3>' + fmt(e.title) + '</h3>' + inner + '</div>';
   }
 
   function openMenu() {
-    const slot = repairSave(lsGet(SAVE_KEY));
-    const when = slot && slot.savedAt ? new Date(slot.savedAt).toLocaleString() : '';
     openPanel(
       '<h2 id="panel-title">Menu</h2>' +
       '<div class="stack" id="menu-buttons"></div>' +
-      (when ? '<p class="small-print">Saved game: ' + esc(slot.name) + ', ' + esc(sceneLabel(slot)) + ' (' + esc(when) + ')</p>' : '<p class="small-print">No saved game yet. Your progress is also saved automatically after every choice.</p>')
+      '<p class="small-print">Your progress is saved automatically after every choice.</p>'
     );
     const box = document.getElementById('menu-buttons');
-    addButton(box, 'Save game', () => { saveGame(); openMenu(); });
+    addButton(box, 'Save and load', openSaves);
     addButton(box, 'Practice and quizzes', openPractice, 'secondary');
     const ch = CHAPTERS[S && S.chapter];
     if (ch && ch.intro) addButton(box, 'Read the introduction: ' + ch.intro.title, () => openPanel(introHtml(ch, true)), 'secondary');
-    const loadBtn = addButton(box, 'Load saved game', () => {
-      if (window.confirm('Load your saved game? Progress since you last saved will be lost.')) { closePanel(); loadState(slot); }
-    }, 'secondary');
-    loadBtn.disabled = !slot;
-    addButton(box, 'Move to another device (save code)', openSaveCode, 'secondary');
     addButton(box, document.documentElement.classList.contains('large-text') ? 'Normal text size' : 'Larger text', () => { toggleLargeText(); openMenu(); }, 'secondary');
     addButton(box, (lsGet(PREF_KEY) || {}).plainAll ? 'Plain English: hide all explanations' : 'Plain English: show all explanations',
       () => { togglePlainAll(); openMenu(); }, 'secondary');
     addButton(box, 'For parents: progress and talking points', () => { window.location.href = 'parent.html'; }, 'secondary');
     addButton(box, 'Title screen', showTitle, 'secondary');
     addButton(box, 'Delete all saves', () => {
-      if (window.confirm('Delete your autosave, saved game and review history from this browser? This cannot be undone. (Your text-size settings and the cached quiz questions are kept.)')) {
-        lsDel(AUTO_KEY); lsDel(SAVE_KEY); lsDel(REVIEW_KEY); showTitle();
+      if (window.confirm('Delete your autosave, all saved spots and your review history from this browser? This cannot be undone. (Your text-size settings and the cached quiz questions are kept.)')) {
+        [AUTO_KEY, SAVE_KEY, SPOTS_KEY, UNDO_KEY, REVIEW_KEY].forEach(lsDel); showTitle();
       }
     }, 'secondary');
   }
 
-  function saveGame() {
-    if (!S) return;
-    const copy = JSON.parse(JSON.stringify(S));
-    copy.savedAt = new Date().toISOString();
-    toast([lsSet(SAVE_KEY, copy) ? 'Game saved' : 'Could not save: this browser is blocking storage']);
+  /* ---------- Save and load ----------
+     Saved spots live in this browser; a file carries one game anywhere. Loading anything
+     first keeps the game it replaces, so one tap of Undo brings it back. */
+  function spots() {
+    const a = lsGet(SPOTS_KEY);
+    return Array.isArray(a) ? a.filter(x => x && x.id && x.game && typeof x.game === 'object') : [];
+  }
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  // The one manual save of older versions becomes the first saved spot.
+  function importOldSlot() {
+    const old = lsGet(SAVE_KEY);
+    if (!old || !repairSave(old)) return;
+    if (lsSet(SPOTS_KEY, spots().concat([{ id: newId(), at: old.savedAt || new Date().toISOString(), game: old }]))) lsDel(SAVE_KEY);
+  }
+
+  function saveSpot() {
+    if (!S) return false;
+    const ok = lsSet(SPOTS_KEY, [{ id: newId(), at: new Date().toISOString(), game: S }].concat(spots()));
+    toast([ok ? 'Spot saved: ' + whereIs(S) : 'Could not save. This browser is blocking storage, or it is full: delete an old spot, or save to a file.']);
+    return ok;
+  }
+
+  function whereIs(g) {
+    const sc = CHAPTERS[g.chapter] && CHAPTERS[g.chapter].scenes[g.scene];
+    return (sc && (sc.when || sc.title)) || sceneLabel(g);
+  }
+  function shortDate(at) {
+    const d = new Date(at);
+    return isNaN(d) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function spotDetail(g) {
+    const lit = LAMPS.status(g).filter(l => l.deeds.length).map(l => l.name);
+    return Object.keys(g.seen || {}).length + ' scenes in. Lamps: ' + (lit.length ? lit.join(', ') : 'none yet') + '. ' +
+      WS.BAR_STATS.map(k => WS.STAT_LABELS[k] + ' ' + (g.stats[k] || 0)).join(', ') + '.';
+  }
+
+  // Keep the current game before something replaces it. False if there is one and it could not be kept.
+  function stashUndo() {
+    const cur = S || lsGet(AUTO_KEY);
+    if (!cur) return true;
+    return lsSet(UNDO_KEY, { at: new Date().toISOString(), game: cur });
+  }
+  function confirmLoad(game) {
+    return !(S || lsGet(AUTO_KEY)) || window.confirm('Load ' + game.name + ', ' + whereIs(game) + '? It replaces the game you are playing. You can undo this in Save and load.');
+  }
+  /* review: spaced-review boxes that came with a file or code. The better result of each is
+     kept, because what the player has learned should never go backwards. */
+  function replaceGame(game, review) {
+    if (!stashUndo() && !window.confirm('This browser could not keep a copy of your current game, so you would not be able to undo this. Load anyway?')) return;
+    if (review) {
+      const mine = reviewBoxes();
+      REVIEW.items.forEach(it => {
+        const n = Math.min(4, Math.floor(Number(review[it.id])));
+        if (n >= 0 && !(mine[it.id] >= n)) mine[it.id] = n;
+      });
+      lsSet(REVIEW_KEY, mine);
+    }
+    pending = [];
+    closePanel();
+    loadState(game);
+  }
+
+  function openSaves() {
+    const undo = lsGet(UNDO_KEY);
+    const undoGame = undo && repairSave(undo.game);
+    const list = spots();
+    openPanel('<h2 id="panel-title">Save and load</h2>' +
+      (undoGame ? '<div class="stack" id="undo-box"></div>' : '') +
+      (S ? '<h3>Save</h3><p class="small-note">You are at: ' + esc(whereIs(S)) + '.</p><div class="stack" id="save-buttons"></div>' : '') +
+      '<h3>Saved spots</h3>' + (list.length ? '<ul class="spots" id="spots"></ul>' : '<p>None yet.' + (S ? ' Tap Save this spot to keep your place and come back to it later.' : '') + '</p>') +
+      '<h3>From a file</h3><div class="stack" id="file-buttons"></div>' +
+      '<input type="file" id="load-file" accept="application/json,.json" hidden>' +
+      '<p id="file-msg" class="feedback no" role="alert" hidden></p>' +
+      '<p class="small-print">Saved spots stay in this browser, and are lost if its website data is erased. A file is safer, and works on any device. Nothing is sent online by the game.</p>');
+
+    if (undoGame) addButton(document.getElementById('undo-box'), 'Undo: go back to ' + undoGame.name + ', ' + whereIs(undoGame), () => replaceGame(undoGame), 'secondary');
+    if (S) {
+      const b = document.getElementById('save-buttons');
+      addButton(b, 'Save this spot', () => { if (!tooSoon() && saveSpot()) { openSaves(); renderedAt = Date.now(); } });
+      addButton(b, 'Save to a file', saveFile, 'secondary');
+    }
+    const ul = document.getElementById('spots');
+    list.forEach(sp => {
+      const g = repairSave(sp.game);
+      const li = document.createElement('li');
+      const title = g ? g.name + ', ' + whereIs(g) : 'A game this version cannot read';
+      li.innerHTML = '<strong>' + esc(title) + '</strong><span class="small-note">Saved ' + esc(shortDate(sp.at)) + '. ' + (g ? esc(spotDetail(g)) : '') + '</span><div class="spot-buttons"></div>';
+      ul.appendChild(li);
+      const bs = li.querySelector('.spot-buttons');
+      if (g) addButton(bs, 'Go to this spot', () => replaceGame(g)).setAttribute('aria-label', 'Go to this spot: ' + title + ', saved ' + shortDate(sp.at));
+      addButton(bs, 'Delete', () => {
+        if (!window.confirm('Delete this saved spot? ' + title + ', saved ' + shortDate(sp.at) + '. This cannot be undone.')) return;
+        lsSet(SPOTS_KEY, spots().filter(x => x.id !== sp.id));
+        openSaves();
+      }, 'secondary').setAttribute('aria-label', 'Delete this spot: ' + title + ', saved ' + shortDate(sp.at));
+    });
+    const input = document.getElementById('load-file');
+    const fb = document.getElementById('file-buttons');
+    addButton(fb, 'Load a file', () => input.click(), 'secondary');
+    addButton(fb, 'Use a save code', openSaveCode, 'secondary');
+    input.addEventListener('change', () => { if (input.files[0]) loadFile(input.files[0]); input.value = ''; });
+  }
+
+  let sharing = false;
+  async function saveFile() {
+    if (!S || sharing) return;
+    sharing = true;
+    try {
+      const now = new Date();
+      const day = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const name = ('Word and Sword ' + S.name + ' ' + whereIs(S) + ' ' + day).replace(/[^\p{L}\p{N}-]+/gu, '-') + '.json';
+      const data = JSON.stringify({ app: 'the-word-and-the-sword', version: 1, saved: now.toISOString(), game: S, review: reviewBoxes() });
+      const file = new File([data], name, { type: 'application/json' });
+      // Phones and tablets: the share sheet, with Save to Files. Computers: an ordinary download.
+      const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); toast(['File made. Check that it is where you put it.']); }
+        catch (e) { if (!e || e.name !== 'AbortError') toast(['The share sheet did not open. Please try again.']); }
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast(['File saved to your Downloads.']);
+    } finally { sharing = false; }
+  }
+
+  // A saved file, or a text file holding a save code. Returns { game, review } or { error }.
+  async function readSaveText(text) {
+    let o = null;
+    try { o = JSON.parse(text); } catch (e) { /* not a save file; perhaps a code */ }
+    if (o && o.app === 'the-word-and-the-sword') {
+      const game = repairSave(o.game);
+      return game ? { game, review: o.review && typeof o.review === 'object' ? o.review : null } : { error: 'That file is damaged, and the game in it cannot be read.' };
+    }
+    if (!o && findSaveCode(text)) return readSaveCode(text);
+    return { error: 'That is not a saved game from The Word and the Sword. Look for a file whose name starts with Word-and-Sword.' };
+  }
+  async function loadFile(file) {
+    let r;
+    try { r = file.size > 5e6 ? { error: 'That file is too big to be a saved game.' } : await readSaveText(await file.text()); }
+    catch (e) { r = { error: 'That file could not be read. Please try again.' }; }
+    const msg = document.getElementById('file-msg');
+    if (r.error) {
+      if (msg) { msg.textContent = r.error; msg.hidden = false; scrollToTop(msg, true); }
+      return;
+    }
+    if (msg) msg.hidden = true;
+    if (confirmLoad(r.game)) replaceGame(r.game, r.review);
   }
 
   /* ---------- Save codes: carry a game to another device ----------
@@ -1733,7 +1944,9 @@
 
   function openSaveCode() {
     openPanel(
-      '<h2 id="panel-title">Move your game to another device</h2>' +
+      '<h2 id="panel-title">Use a save code</h2>' +
+      '<p class="small-note">A save code is your game as a block of text. A file is easier; use a code where files do not work.</p>' +
+      '<div class="stack" id="code-back"></div>' +
       (S ?
         '<h3>1. Copy this game</h3>' +
         '<p>This code holds your whole game: ' + esc(S.name) + ', ' + esc(sceneLabel(S)) + ', with your journal and verses. ' +
@@ -1741,15 +1954,16 @@
         '<textarea id="code-out" class="save-code" rows="4" readonly aria-label="Your save code">Making your code…</textarea>' +
         '<div class="stack" id="code-out-buttons"></div>' +
         '<h3>2. On the other device</h3>' +
-        '<p>Open the game there, choose <strong>Load a save code</strong> on the title screen (or in the Menu), and paste the code.</p>'
+        '<p>Open the game there, choose <strong>Save and load</strong>, then <strong>Use a save code</strong>, and paste the code.</p>'
         : '') +
       '<h3>' + (S ? 'Or load a code here' : 'Paste your save code') + '</h3>' +
-      '<p>Paste a code you copied on another device. It replaces the game in this browser.</p>' +
+      '<p>Paste a code you copied. It replaces the game you are playing, and you can undo that in Save and load.</p>' +
       '<textarea id="code-in" class="save-code" rows="4" aria-label="Paste a save code" placeholder="WS3:…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>' +
       '<div class="stack" id="code-in-buttons"></div>' +
       '<p id="code-msg" class="feedback no" role="alert" hidden></p>' +
       '<p class="small-print">The code stays on your devices: nothing is sent online. It contains only this game (your hero\'s name and progress).</p>'
     );
+    addButton(document.getElementById('code-back'), 'Back to Save and load', openSaves, 'secondary');
     if (S) {
       const out = document.getElementById('code-out');
       const btns = document.getElementById('code-out-buttons');
@@ -1781,12 +1995,7 @@
         return;
       }
       msgBox.hidden = true;
-      const msg = 'Load ' + r.game.name + ', ' + sceneLabel(r.game) + '?' +
-        (lsGet(AUTO_KEY) ? ' It replaces the game you are playing in this browser.' : '');
-      if (!window.confirm(msg)) return;
-      if (r.review) lsSet(REVIEW_KEY, r.review);
-      closePanel();
-      loadState(r.game);
+      if (confirmLoad(r.game)) replaceGame(r.game, r.review);
     }, 'secondary');
   }
 

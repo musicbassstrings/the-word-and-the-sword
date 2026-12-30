@@ -480,3 +480,27 @@ ul.simple-list { padding-left: 1.1rem; margin: .3rem 0 1rem; }
 .death .challenge-kind { color: #f0b6a0; }
 .death .small-note { color: #d8cdb8; }
 .death.wound { background: #4a2e25; }
+
+/* ---------- The Lamp, witnesses and saved spots ---------- */
+.summary h2 { margin-top: 0; font-size: 1.25rem; }
+.summary h3:not(:first-child) { margin-top: 1.4rem; }
+.lamps { list-style: none; padding: 0; margin: .6rem 0; }
+.lamp-row { display: grid; grid-template-columns: 2.4rem 1fr; gap: .7rem; padding: .6rem 0; border-top: 1px solid var(--rule); color: var(--locked); }
+.lamp-row.lit { color: var(--ink); }
+.lamp-row p { margin: .2rem 0 0; font-size: .95rem; }
+.lamp-meaning { display: block; font-size: .85rem; font-style: italic; }
+.lamp-pic { width: 2.2rem; height: 2.75rem; }
+.lamp-glow, .lamp-flame { fill: none; }
+.lamp-pic.lit .lamp-glow { fill: var(--glow); opacity: .35; }
+.lamp-pic.lit .lamp-flame { fill: var(--glow); stroke: var(--accent); stroke-width: 1; }
+.stat-meaning { margin: 0 0 .7rem; }
+.known { font-size: .8rem; color: var(--ok-ink); background: var(--ok-bg); border-radius: 999px; padding: .05rem .5rem; }
+.witness { border: 1px solid var(--rule); border-radius: 8px; padding: 0 .8rem; margin: .4rem 0; }
+.witness summary { cursor: pointer; padding: .65rem 0; min-height: 44px; }
+.witness p { margin: 0 0 .6rem; font-size: .95rem; }
+.grew dt { font-variant: small-caps; letter-spacing: .05em; color: var(--accent); }
+.grew dd { margin: 0 0 .6rem; }
+.spots { list-style: none; padding: 0; margin: .6rem 0; }
+.spots li { border: 1px solid var(--rule); border-radius: 8px; background: var(--verse-bg); padding: .8rem; margin: .6rem 0; }
+.spots .small-note { display: block; margin: .2rem 0 .6rem; }
+.spot-buttons { display: grid; grid-template-columns: 2fr 1fr; gap: .6rem; }

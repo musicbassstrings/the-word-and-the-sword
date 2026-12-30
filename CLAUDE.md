@@ -1,6 +1,6 @@
 # Project instructions
 
-Build a single-player text RPG. The player is a young Puritan from Huntingdon who becomes a Parliamentarian commander. Read every file in `docs/` before writing code.
+Build a single-player interactive historical fiction (the owner's name for it; in form, a text RPG). The player is a young Puritan from Huntingdon who becomes a Parliamentarian commander. Read every file in `docs/` before writing code.
 
 ## The heart of the game
 The theme is **love for God's Word**: the desire to have the Bible in the common tongue, to read it, to obey it, and to reform the church by it. Every chapter must advance this. See `docs/SCRIPTURE_THEME.md`.
@@ -9,8 +9,8 @@ The theme is **love for God's Word**: the desire to have the Bible in the common
 - Plain HTML, CSS and JavaScript. No build step, no server, no paid services. It must run by opening `index.html`.
 - Story content lives in `story/chapterN.js` files loaded by script tags (not fetched, so it works from disk), separate from the engine.
 - Scenes have: id, text, choices, requirements, effects, journal entries.
-- Track: faith, courage, leadership, mercy, men's trust, cousin's friendship, verses learned.
-- Save and load with localStorage, wrapped in try/catch.
+- Track: faith (shown as Faithfulness), courage, leadership (shown as Servant leadership), mercy, men's trust, cousin's friendship, verses learned. See "Scoring" below.
+- Save and load with localStorage, wrapped in try/catch: an autosave, many saved spots, a save file (share sheet on phones, download on computers), one-step Undo, and save codes as a fallback. Old saves must keep loading.
 - Published at https://musicbassstrings.github.io/the-word-and-the-sword/ (GitHub Pages, branch main). Before each push, change the `?v=` tag on every file in `index.html`, so phones fetch the new files instead of a cached copy.
 - Readable on phones.
 - Plain English for younger readers (owner's decision): every chapter has a `story/plainN.js` with one modern American English explanation per paragraph (an "Explain" button under each). Each explanation also says who people are (marking invented characters), where places are, and what historical references and old words mean, the first time they come up in a scene. Verses carry a `plain` meaning, labelled as not a Bible translation. The tests check the counts match.
@@ -34,6 +34,14 @@ The game follows the providential-history paradigm of Stephen McDowell and the P
 - Royalists stay sincere and charitably drawn. Puritan sins (a cruel tongue, cruelty, plunder, pride) are shown honestly.
 - Point forward along the chain (New England, and later the American founding) through letters, emigrants and epilogues, without moving the plot out of Britain.
 - For a paradigm review, use the providential-historian agent definition at `Documents\Creating Agents\providential-historian`.
+
+## Scoring (owner's decision, December 2026)
+The player should come away with: knowledge of history ("HIS story"); knowledge of the Bible ("HIS Word"); a vision for discipling the nations as the Reformers and Puritans did in England and America; appreciation for their work and sacrifice; and awareness of Christianity's foundational impact on Western society. Three parts, never added into one total:
+- **The Lamp** (the main measure, `js/lamps.js`): where God's Word has gone because the hero was faithful: Home, Church, Town, Nation. Lit by deeds (flags), never put out. The Heart is lit by Christ and is never points. Each new chapter adds deeds to the same four lamps, including another way to light Home.
+- **What you have learned** (the real player): history questions and verses answered correctly at least once, and Witness cards (what it cost them, what they passed on). These only rise, and never change the hero.
+- **Your character** (the hero): Faithfulness, Courage, Servant leadership, Mercy. Edmund's friendship and the men's trust are kept as numbers but shown in words.
+- Never score conversion, prayer, sincerity, God's approval, suffering or battle victories. Quizzes give no character points. A wrong (dodging the truth, slander, plunder, lying) never raises any score. Friendship grows by shared life, not by giving ground. Doing right should sometimes cost something visible.
+- Each chapter in `js/review.js` needs `costs`, `grew` (fact, Bible teaching and interpretation kept apart) and an unscored `family` question. The tests check all of this.
 
 ## Challenges
 Each chapter has one HEMA practice and one knowledge quiz, in scenes every route passes through (`js/challenges.js`, planned in `docs/CHALLENGES.md`).
