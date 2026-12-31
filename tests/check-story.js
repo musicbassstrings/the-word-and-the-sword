@@ -327,15 +327,17 @@
       function fight(style) {
         let wins = 0;
         for (let n = 0; n < 400; n++) {
-          let hp = WS.boutPlayerHp(def, { stats: { courage: 1 } }), op = def.opponent.hp, round = 0, wards = 0;
+          let hp = WS.boutPlayerHp(def, { stats: { courage: 1 } }), op = def.opponent.hp, round = 0, wards = 0, ground = def.ground || null;
           const max = hp;
           while (hp > 0 && op > 0 && round < (def.maxRounds || 14)) {
             let r = rand() * Object.keys(def.mix).reduce((a, k) => a + def.mix[k], 0), intent = 'wait';
             for (const k of Object.keys(def.mix)) { r -= def.mix[k]; if (r < 0) { intent = k; break; } }
-            const chance = Math.max(1 - (def.honesty == null ? 1 : def.honesty), Math.min(0.6, 0.2 * wards));
+            const chance = WS.boutFeintChance(def, round, wards);
             const feint = intent !== 'wait' && rand() < chance;
             const shown = feint ? (intent === 'cut' ? 'thrust' : 'cut') : intent;
-            const move = style === 'reader' ? best[shown] : style === 'warder' ? 'ward' : moves[Math.floor(rand() * 4)];
+            const open = def.ground && ground === 0 ? moves.filter(m => m !== 'void') : moves;
+            const move = style === 'reader' ? best[shown] : style === 'warder' ? 'ward' : open[Math.floor(rand() * open.length)];
+            ground = WS.boutGround(def, ground, move);
             const res = WS.boutExchange(intent, move, { feint, table: def.table });
             wards = move === 'ward' ? wards + 1 : 0;
             hp = Math.min(max, hp - res.hp + res.heal); op -= res.op; round++;

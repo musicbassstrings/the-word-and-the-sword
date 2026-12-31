@@ -830,14 +830,14 @@
     const o = def.opponent;
     const handFirst = !!S.flags.hema1_passed;
     const stakes = WS.boutStakes(def);
-    let hp, op, round, intent, feint, wards;
+    let hp, op, round, intent, feint, wards, ground;
 
     // Called with a click event by "Fight again": then bring the restarted fight into view.
-    function begin(again) { hp = maxHp; op = o.hp; round = 0; wards = 0; draw(null); if (again) scrollToTop(box, true); }
+    function begin(again) { hp = maxHp; op = o.hp; round = 0; wards = 0; ground = def.ground || null; draw(null); if (again) scrollToTop(box, true); }
     function nextTell() {
       intent = pickWeighted(def.mix);
-      // A man who only wards invites feints: each ward in a row adds 0.2, up to 0.6.
-      const feintChance = Math.max(1 - (def.honesty == null ? 1 : def.honesty), Math.min(0.6, 0.2 * wards));
+      // A man who only wards invites feints; a teacher may stop being honest later (WS.boutFeintChance).
+      const feintChance = WS.boutFeintChance(def, round, wards);
       feint = intent !== 'wait' && Math.random() < feintChance;
       const shown = feint ? (intent === 'cut' ? 'thrust' : 'cut') : intent;
       return pickOne(def.tells[shown]);
@@ -850,15 +850,19 @@
         (round === 0 ? '<p>' + fmt(def.intro) + '</p>' + explainHtml(def.introPlain) +
           '<p class="small-note">Read his stance each round. A wide cut is slow: thrust in his time. A thrust is quick: ward it, then strike. If he waits, knock his weapon aside with a strike, or fall back for breath. A man who only wards invites feints.' +
           (handFirst ? ' Your practice of <em>hand before foot</em> will save you when you both strike at once.' : '') +
-          ' Your Courage gives you ' + maxHp + ' wind' + (S.flags.wounded ? ' (your unhealed wound costs you 1)' : '') + '.</p>' +
-          explainHtml(BOUT_RULES_PLAIN + (handFirst ? ' Because you practised "hand before foot" (moving your hands before your feet), when you both attack at once, his blow will miss you.' : '')) +
+          ' Your Courage gives you ' + maxHp + ' wind' + (S.flags.wounded ? ' (your unhealed wound costs you 1)' : '') + '.' +
+          (def.ground ? ' ' + esc(def.groundNote || ('You have ' + def.ground + ' steps of ground behind you. Each time you fall back you give a step; each strike or thrust wins one back. With no ground left, you cannot fall back.')) : '') + '</p>' +
+          explainHtml(BOUT_RULES_PLAIN + (handFirst ? ' Because you practised "hand before foot" (moving your hands before your feet), when you both attack at once, his blow will miss you.' : '') +
+            (def.ground ? ' "Ground" is the space behind you. Stepping back uses it up, and attacking wins it back. If it runs out, you cannot step back any more.' : '')) +
           (stakes === 'wound' ? '<p class="stakes">This is a real fight. If your wind runs out, you will be badly wounded. You may then fight again, or take the wound and go on.</p>' :
            stakes === 'deadly' ? '<p class="stakes">This fight is to the death. If your wind runs out, you will be killed, and you must fight it again.</p>' : '') : '') +
         '<div class="bout-bars">' +
           '<div class="bout-bar"><span class="bar-name">You</span><span class="pips" role="img" aria-label="You: ' + hp + ' of ' + maxHp + ' wind">' + pips(hp, maxHp, 'mine') + '</span></div>' +
           '<div class="bout-bar"><span class="bar-name">' + esc(o.short) + '</span><span class="pips" role="img" aria-label="' + esc(o.short) + ': ' + op + ' of ' + o.hp + ' wind">' + pips(op, o.hp, 'his') + '</span></div>' +
+          (def.ground ? '<div class="bout-bar"><span class="bar-name">Ground</span><span class="pips" role="img" aria-label="Ground behind you: ' + ground + ' of ' + def.ground + ' steps">' + pips(ground, def.ground, 'mine') + '</span></div>' : '') +
         '</div>' +
         (last ? '<div class="bout-log" role="status" aria-live="polite">' + last + '</div>' + explainHtml(lastPlain) : '') +
+        (def.lateLine && round === def.lateFrom ? '<p class="bout-late"><em>' + esc(def.lateLine) + '</em></p>' + explainHtml(def.lateLinePlain) : '') +
         '<p class="bout-tell" tabindex="-1"><strong>Round ' + (round + 1) + '.</strong> ' + esc(tell) + '</p>' +
         '<ul class="choices bout-moves"></ul>' +
         '<div class="stack bout-skip"></div>';
@@ -869,7 +873,9 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'choice move-' + m;
-        b.innerHTML = esc(def.moves[m].label) + '<span class="move-hint">' + esc(def.moves[m].hint) + '</span>';
+        const cornered = m === 'void' && def.ground && ground === 0;
+        b.innerHTML = esc(def.moves[m].label) + '<span class="move-hint">' + esc(cornered ? (def.corneredHint || 'No ground left behind you') : def.moves[m].hint) + '</span>';
+        if (cornered) b.disabled = true;
         b.addEventListener('click', e => { if (tooSoon() || e.detail > 1) return; play(m); });
         li.appendChild(b);
         list.appendChild(li);
@@ -885,6 +891,7 @@
     function play(move) {
       const res = WS.boutExchange(intent, move, { handFirst, feint, table: def.table });
       wards = move === 'ward' ? wards + 1 : 0;
+      ground = WS.boutGround(def, ground, move);
       const key = res.key === 'double' && handFirst ? 'doubleSaved' : res.key;
       hp = Math.max(0, Math.min(maxHp, hp - res.hp + res.heal));
       op = Math.max(0, op - res.op);
@@ -1101,7 +1108,8 @@
     const qs = def.check;
     function show() {
       const c = qs[i];
-      const q = { prompt: c.q, answer: c.options[c.answer], options: c.options.slice(), full: c.explain };
+      // Shuffled, so the right answer is not always in the same place.
+      const q = { prompt: c.q, answer: c.options[c.answer], options: shuffle(c.options.slice()), full: c.explain };
       askQuestion(box, q, {
         kicker: 'Check your understanding (' + (i + 1) + ' of ' + qs.length + ')',
         feedback: ok => (ok ? 'Right. ' : 'Not quite. ') + c.explain,
@@ -1302,11 +1310,11 @@
     function timeline() {
       const events = info.timeline || [];
       if (!events.length) { finish(); return; }
-      let placed = [];
+      let placed = [], firstTry = 0, missed = false;
       function draw() {
         const left = shuffleOnce.filter(e => placed.indexOf(e) === -1);
         qbox.innerHTML = '<p class="challenge-kind">Timeline</p>' +
-          '<h3 class="q-prompt" tabindex="-1">Put these events in order: tap the earliest first.</h3>' +
+          '<h3 class="q-prompt" tabindex="-1">Put these events in order: tap the earliest first. Try to get each one right first time.</h3>' +
           '<ol class="timeline-done">' + placed.map(e => '<li><strong>' + esc(e.when) + ':</strong> ' + esc(e.what) + '</li>').join('') + '</ol>' +
           '<ul class="choices timeline-left"></ul><div class="mc-after" role="status" aria-live="polite"></div>';
         const list = qbox.querySelector('.timeline-left');
@@ -1323,9 +1331,13 @@
             const after = qbox.querySelector('.mc-after');
             if (e === next) {
               placed.push(e);
+              if (!missed) firstTry++;
+              missed = false;
               if (placed.length === events.length) {
                 draw();
-                qbox.querySelector('.mc-after').innerHTML = '<p class="feedback ok">All in order. Well done.</p>';
+                qbox.querySelector('.mc-after').innerHTML = '<p class="feedback ' + (firstTry === events.length ? 'ok' : 'no') + '">' +
+                  (firstTry === events.length ? 'All ' + events.length + ' in order, every one first time. Well done.' :
+                    'All in order now. You placed ' + firstTry + ' of ' + events.length + ' right first time.') + '</p>';
                 finish();
               } else {
                 draw();
@@ -1333,6 +1345,7 @@
                 if (f) f.focus({ preventScroll: true });
               }
             } else {
+              missed = true;
               after.innerHTML = '<p class="feedback no">Not yet. Something on the list came before that. (' + esc(e.what) + ' was ' + esc(e.when) + '.)</p>';
             }
           });

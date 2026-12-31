@@ -80,6 +80,15 @@
       opponent: { name: 'Sergeant Pryor', short: 'Pryor', hp: 8 },
       playerHp: 4,
       honesty: 1,
+      // From round 6 the teacher stops being honest: about one stroke in four is a feint.
+      lateFrom: 5,
+      lateHonesty: 0.75,
+      lateLine: '"You have the measure of me now," Pryor says, and his eyes narrow. "So from here on, lad, I stop being honest."',
+      lateLinePlain: 'Pryor means: you have learned to read his moves, so now he will sometimes fake one attack and make another. Watch carefully.',
+      // The hedge at the edge of the green: falling back is not free.
+      ground: 3,
+      groundNote: 'The hedge at the edge of the green is three steps behind you. Each time you fall back you give a step; each strike or thrust wins one back. With your back to the hedge, you cannot fall back.',
+      corneredHint: 'Your back is to the hedge',
       mix: { cut: 0.35, thrust: 0.35, wait: 0.3 },
       maxRounds: 14,
       retry: true,
@@ -203,7 +212,7 @@
           options: [
             { text: 'Unpeg them and lay them flat between the blank paper in the stack', ok: true, after: 'They vanish into a ream of clean sheets.' },
             { text: 'Bundle them up and stuff them in the stove', after: 'Wet paper will not burn. It smokes, and the whole room smells of it.' },
-            { text: 'Leave them: they are only news', after: 'News printed without licence is still a crime.' }
+            { text: 'Leave them hanging: wet sheets look like any honest day\'s work', after: 'Until a searcher reads the first line. News printed without licence is still a crime.' }
           ] },
         { text: 'The forme, the iron frame of set type for the newsbook, is still locked on the bed of the press. Any printer can read type backwards at a glance.',
           plain: 'Type is the small metal letters a printer lines up to print a page. They are set back to front, but any printer can read them easily. The forme holds the newsbook\'s letters, still in place. The pie-box is a box of loose, mixed-up letters.',
@@ -253,43 +262,46 @@
       loseAt: 5,
       timeoutText: 'You hesitate, and he gains on you.',
       steps: [
-        { text: 'He darts round the corner of the churchyard. The lane forks: to the left, boots slap on the cobbles; to the right there is only silence.',
+        { text: 'He darts round the corner of the churchyard. The lane forks. On the left, a cottage door is swinging slowly shut. On the right, pigeons are still clattering up off the cobbles.',
           options: [
-            { text: 'Go left', ok: true, after: 'You follow the sound of his boots.' },
-            { text: 'Go right', after: 'Silence, and a dead end. You double back.' }
+            { text: 'Left, after the swinging door', after: 'Only a housewife going in with her washing. She shuts the door in your face, and you double back.' },
+            { text: 'Right, where the pigeons flew up', ok: true, after: 'Something sent them up in a hurry. You catch the flick of his cloak at the far end.' }
           ] },
-        { text: 'Halfway down the slope he kicks over a stack of empty barrels, and they come bounding down at you.',
+        { text: 'Halfway down the slope he kicks over a stack of empty barrels, and they come bounding down at you along the dip in the middle of the lane, where the gutter runs.',
           options: [
-            { text: 'Flatten yourself against the wall', ok: true, after: 'The barrels thunder past, and you are off again at once.' },
-            { text: 'Jump over them', after: 'You clear one, and the next takes your legs from under you.' },
-            { text: 'Stop and wait', after: 'You wait for the last barrel to go by. So does he: from the far end of the lane.' }
+            { text: 'Jump them as they come', after: 'You clear one, and the next bounces high and takes your legs from under you.' },
+            { text: 'Flatten yourself against the wall', ok: true, after: 'The barrels thunder past down the gutter, and you are off again at once.' },
+            { text: 'Duck into the doorway on your right', after: 'The doorway is barely a foot deep. A barrel cracks against your shin on its way past.' }
           ] },
-        { text: 'He ducks into the door of a crowded inn. A moment later you hear the back door bang. Beside the inn, an open yard runs straight through to the back lane.',
+        { text: 'He ducks into a crowded inn. Through the window you see him shouldering through the taproom toward the back. Beside the inn, a carriage arch leads into the stable yard, and beyond it you can see washing on a line, moving in the wind.',
           options: [
-            { text: 'Run through the open yard', ok: true, after: 'You burst out of the yard into the back lane, and he is closer than before.' },
-            { text: 'Push through the crowded taproom', after: 'A drinker spills his ale down you and wants to argue about it.' }
+            { text: 'Push in after him through the taproom', after: 'A drinker spills his ale down you and wants to argue about it.' },
+            { text: 'Wait at the front door in case he doubles back', after: 'He does not. Somewhere behind the inn, a door bangs.' },
+            { text: 'Run through the carriage arch', ok: true, after: 'Washing moving in the wind means the yard is open at the far end. You burst out into the back lane, and he is closer than before.' }
           ] },
         { text: 'At the river he leaps into a flat-bottomed fen boat tied at the bank and pushes off. It drifts downstream toward a footbridge fifty yards away.',
           plain: 'A fen boat is a flat boat used on the shallow rivers and marshes around Cambridge. Downstream means the way the river flows.',
           options: [
             { text: 'Run for the footbridge and meet him there', ok: true, after: 'You reach the bridge before the boat does, and he has to scramble ashore below you.' },
-            { text: 'Untie another boat', after: 'The knot is wet and tight, and by the time it gives he is well away.' },
-            { text: 'Jump for his boat', after: 'You land in the river. It is cold, and not deep, and a bargeman on the bank laughs till he has to sit down.' }
+            { text: 'Untie the boat moored beside it and pole after him', after: 'The knot is wet and tight, and by the time it gives he is well away.' },
+            { text: 'Wade out and catch his boat before the current takes it', after: 'The bank drops away under you, and you are up to your waist in cold water while the boat drifts on.' }
           ] },
-        { text: 'He scrambles over a college wall. There is a locked gate, and a stretch of wall where old ivy hides stones jutting out like steps.',
+        { text: 'He scrambles over a college wall. There is a gate with a light in the porter\'s lodge beside it, and a stretch of wall where thick old ivy grows over stones that jut out like steps.',
           options: [
+            { text: 'Shout for the porter to open the gate', after: 'The porter takes his time, and then cannot find the right key.' },
             { text: 'Climb where the ivy grows', ok: true, after: 'The old stones hold, and you drop into the garden close behind him.' },
-            { text: 'Rattle the gate and shout for the porter', after: 'Nobody comes.' }
+            { text: 'Run round to the college\'s main gate', after: 'It is a long way round, and he is not waiting for you.' }
           ] },
-        { text: 'The garden is dark. On your left, behind a yew hedge, something clinks like silver in a bag. On your right a cat streaks across the lawn.',
+        { text: 'The garden is dark. On your left, behind a yew hedge, something clinks once and stops. On your right, footsteps crunch slowly along the gravel path toward the chapel.',
           options: [
-            { text: 'The yew hedge', ok: true, after: 'You go round the hedge, and there he is.' },
-            { text: 'Follow the cat', after: 'The cat is innocent.' }
+            { text: 'Follow the footsteps on the gravel', after: 'Only the chapel clerk, locking up for the night. He stares at you.' },
+            { text: 'Stand still and listen', after: 'You hear a latch click somewhere ahead. He has moved on.' },
+            { text: 'Go round the yew hedge', ok: true, after: 'A running man does not walk slowly on gravel. A man hiding with a bag of silver cannot keep it from clinking. There he is.' }
           ] },
-        { text: 'He breaks from cover and runs for the river gate. It is low, and the arch is hung with a lantern.',
+        { text: 'He breaks from cover and runs for the river gate, keeping to the gravel path that curves round the lawn. The grass is grey with dew.',
           options: [
-            { text: 'Cut across the lawn to head him off', ok: true, after: 'You go straight across the grass while he runs round by the path.' },
-            { text: 'Follow him round the path', after: 'You keep to his heels, but you gain nothing.' }
+            { text: 'Keep to the path, where the footing is sure', after: 'You keep to his heels, but you gain nothing.' },
+            { text: 'Cut straight across the lawn to head him off', ok: true, after: 'Your feet slide on the wet grass, but the straight line is shorter than his curve.' }
           ] }
       ],
       winText: 'You catch him by the collar under the lantern at the river gate. He is no older than Will, and shaking. "It\'s not mine," he gasps. "The Bursar gave it me. Four cups and a salt. I was only to take it to a man on the road."',

@@ -272,6 +272,22 @@
     if (row[2] === 'double' && opts && opts.handFirst) hp = 0;
     return { hp, op: row[1], key: row[2], heal: row[2] === 'breath' ? 1 : 0 };
   }
+  /* How likely the opponent is to feint this round. honesty 1 never feints on his own;
+     lateHonesty from round lateFrom (0-based) lets a teacher stop being honest once the
+     player has the measure of him. Each ward in a row adds 0.2, up to 0.6. */
+  function boutFeintChance(def, round, wards) {
+    let honesty = def.honesty == null ? 1 : def.honesty;
+    if (def.lateHonesty != null && round >= (def.lateFrom || 0)) honesty = def.lateHonesty;
+    return Math.max(1 - honesty, Math.min(0.6, 0.2 * wards));
+  }
+  /* Ground behind the player (def.ground steps). Falling back costs a step; a strike or
+     thrust wins one back. With no ground left he cannot fall back. Null means unlimited. */
+  function boutGround(def, ground, move) {
+    if (!def.ground) return null;
+    if (move === 'void') return Math.max(0, ground - 1);
+    if (move === 'cut' || move === 'thrust') return Math.min(def.ground, ground + 1);
+    return ground;
+  }
   /* The player's starting wind: the bout's base plus Courage. */
   // An unhealed wound (flag 'wounded') costs 1 wind until a later scene heals it (unflag).
   function boutPlayerHp(def, s) {
@@ -392,7 +408,7 @@
 
   const WS = {
     SAVE_VERSION, STATS, BAR_STATS, STAT_LABELS, STAT_MEANINGS, peopleLines, ITEM_LABELS, STAT_MIN, STAT_MAX, CHAPTER_GAIN_CAP,
-    newState, migrate, checkReq, checkValue, choiceOutcome, addJournal, applyEffects, enterScene, resolveChallenge, resolveAction, boutStakes, boutExchange, boutPlayerHp, BOUT_TABLE, visibleText, fill,
+    newState, migrate, checkReq, checkValue, choiceOutcome, addJournal, applyEffects, enterScene, resolveChallenge, resolveAction, boutStakes, boutExchange, boutFeintChance, boutGround, boutPlayerHp, BOUT_TABLE, visibleText, fill,
     buildQuizQuestion
   };
   root.WS = WS;

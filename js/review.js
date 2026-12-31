@@ -168,12 +168,12 @@
       answer: 'Each county\'s part-time militia, drilled with pike and musket', wrongs: ['The King\'s full-time paid army', 'English volunteers fighting for the Dutch', 'Guards who keep order at Parliament'],
       right: '"Right. Part-time soldiers. Most of them have never seen a real fight."',
       wrong: '"The county\'s own part-time militia," Pryor says. "Drilled with pike and musket on a Sunday afternoon. Most have never seen a real fight."' },
-    c1_press: { who: 'Will', needs: { journal: 'englishBible' },
+    c1_press: { who: 'Will', needs: { journal: 'cambridge1641' },
       intro: 'While the ink dries, Will tests you, the way scholars test each other.',
-      q: '"You\'re the scholar. When was the Geneva Bible first printed?"',
-      answer: '1560', wrongs: ['1526', '1611', '1599'],
-      right: '"Just so. The year the exiles finished it, in Geneva."',
-      wrong: '"1560," Will says. "Your family Bible says 1599, but that is a later printing. The exiles finished the first in 1560."' },
+      q: '"You\'re the scholar. Who sits for Cambridge in this Parliament?"',
+      answer: 'Oliver Cromwell, a Huntingdon man', wrongs: ['John Pym', 'John Hampden', 'Roger Daniel, the University Printer'],
+      right: '"Just so. Born in your own town, and now he sits for ours."',
+      wrong: '"Oliver Cromwell," Will says. "A Huntingdon man born and bred, like you. Now he sits for Cambridge."' },
     c1_hartleys: { who: 'Josiah', needs: { journal: 'englishBible' },
       intro: 'Josiah puts down the gun lock. "Wait. Go back to the start, to Tyndale. Father will ask me, and I never remember dates."',
       q: '"What year did they burn him?"',
@@ -184,10 +184,10 @@
       intro: 'Master Hale looks round at the men, then at you. "You heard me preach on Ezra. Say it with me."',
       right: '"Good. You kept it. Now keep the sense of it too."',
       wrong: '"Here it is again," Hale says gently, and says it slowly for all of them.' },
-    c1_home: { who: 'Mother', needs: { verses: ['ps119_105'] }, verse: 'ps119_105',
-      intro: 'Before you go up to bed, Mother asks for the verse she taught you first.',
-      right: 'She smiles. "You have not forgotten it, then."',
-      wrong: '"Like this," she says, and says it with you, as she did when you were small.' }
+    c1_home: { who: 'Mother', needs: { verses: ['john8_36'] }, verse: 'john8_36',
+      intro: 'Before you go up to bed, Mother asks what verse carried you through your winter at Cambridge. You tell her about the night under the White Horse\'s sign, when you read the verse she had written out for you, and she asks you to say it for her.',
+      right: 'She is quiet for a moment. "Your father would have liked to hear you say that," she says.',
+      wrong: '"Like this," she says, and you say it through together by the fire.' }
   };
 
   const think = {
@@ -217,11 +217,13 @@
       recap: 'In Chapter 1 (1640-1642), King Charles I had ruled for eleven years without Parliament, while Archbishop Laud and the bishops pressed ceremonies on the church that Puritans called traditions of men, and punished the ministers who refused them. War with the Scots, who would not accept the King\'s prayer book, forced him to call Parliament in 1640. Londoners petitioned for the bishops to be abolished "root and branch". Parliament struck back: it had Strafford executed, abolished Star Chamber, and listed its grievances in the Grand Remonstrance. When the King tried to arrest five members of the Commons in January 1642 and failed, he left London. Both sides claimed the county trained bands, and on 22 August 1642 the King raised his standard at Nottingham. Across the sea, the Puritans of New England were governing their towns by covenant and the consent of the people, and some of them came home to fight for Parliament. Behind it all ran a long story: the English Bible, from Wycliffe and Tyndale to Geneva and King James, which had taught ordinary people to read God\'s Word for themselves. And beneath that ran a deeper one, as Thomas Bilney had found at Cambridge long before: Christ first sets a person free inside, and hearts made new by Him go on to change their households, their churches and their nation.',
       timeline: [
         { when: 'April 1640', what: 'The Short Parliament meets and is sent home', order: 1 },
-        { when: 'December 1640', what: 'Londoners petition to abolish the bishops "root and branch"', order: 2 },
-        { when: '12 May 1641', what: 'The Earl of Strafford is beheaded', order: 3 },
-        { when: 'November 1641', what: 'The Commons pass the Grand Remonstrance', order: 4 },
-        { when: '4 January 1642', what: 'The King tries to arrest the Five Members', order: 5 },
-        { when: '22 August 1642', what: 'The King raises his standard at Nottingham', order: 6 }
+        { when: '11 December 1640', what: 'Londoners petition to abolish the bishops "root and branch"', order: 2 },
+        { when: '18 December 1640', what: 'Parliament impeaches Archbishop Laud', order: 3 },
+        { when: '12 May 1641', what: 'The Earl of Strafford is beheaded', order: 4 },
+        { when: 'July 1641', what: 'Parliament abolishes the Court of Star Chamber', order: 5 },
+        { when: 'November 1641', what: 'The Commons pass the Grand Remonstrance', order: 6 },
+        { when: '4 January 1642', what: 'The King tries to arrest the Five Members', order: 7 },
+        { when: '22 August 1642', what: 'The King raises his standard at Nottingham', order: 8 }
       ],
       deeds: [
         { flag: 'taughtTom', text: 'Taught Tom Barker to read' },
