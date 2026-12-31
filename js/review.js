@@ -196,7 +196,7 @@
     // the scene's choices, so it must never hint at which choice is right. Across the set, the
     // Chain of Liberty runs from the heart set free by Christ to the household, the town and the nation.
     c1_morning: 'Mother says God\'s Word is a lantern, not the sun: it shows the next step, not the whole road. Why might God show us only the next step? What do you think she means when she says a man who walks by its light "needs fewer masters"?',
-    c1_heritage: '"Every word you read in English," Mother says, "someone paid for." Why were people willing to die so that ordinary people could read the Bible? What would your life be like if you could not read it in your own language?',
+    c1_heritage: '"Every word you read in English," Mother says, "someone paid for." Why were men and women willing to die so that ordinary people could read the Bible? What would your life be like if you could not read it in your own language?',
     c1_hale: 'Ezra\'s helpers did not just read God\'s Law aloud; they "gave the sense," so that the people understood it (Nehemiah 8:8, Geneva Bible). Why does it matter that ordinary people, and not only ministers, can read and understand the Bible for themselves? What might change in a town when they can?',
     c1_flood: 'Tom learned to read, and soon his father was praying with his family for the first time in his life. How can one person learning God\'s Word change a whole household? Who could you share it with?',
     c1_ice: 'Sir Robert reads his Bible every morning, and says the King is the keystone of the arch: pull him out and everything falls, on the poor first. What is strong in his argument? If a king stands under God\'s law like everyone else, what should happen when the keystone itself starts to crack?',
